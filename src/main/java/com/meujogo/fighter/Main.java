@@ -26,8 +26,10 @@ public class Main extends ApplicationAdapter {
 
     private Fighter p1, p2;
     private float accumulator;
+    private float sceneTime;
+    private final SceneRenderer scenes = new SceneRenderer();
 
-    private enum Phase { FIGHT, ROUND_END, MATCH_END }
+    private enum Phase { INTRO, FIGHT, ROUND_END, MATCH_END }
     private static final int ROUND_FRAMES = 60 * 60; // 60 segundos
     private static final int ROUNDS_TO_WIN = 2;
     private Phase phase;
@@ -55,7 +57,7 @@ public class Main extends ApplicationAdapter {
         font = new BitmapFont();
         font.getData().setScale(0.6f);
         font.getRegion().getTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
-        resetRound();
+        resetMatch();
     }
 
     private void resetRound() {
@@ -69,6 +71,8 @@ public class Main extends ApplicationAdapter {
     private void resetMatch() {
         wins1 = wins2 = 0;
         resetRound();
+        phase = Phase.INTRO;
+        phaseTimer = 240;
     }
 
     private void endRound() {
@@ -103,6 +107,7 @@ public class Main extends ApplicationAdapter {
         if (Gdx.input.isKeyJustPressed(Keys.NUM_2)) p2Kick = true;
         if (Gdx.input.isKeyJustPressed(Keys.UP)) p2Jump = true;
         if (Gdx.input.isKeyJustPressed(Keys.R)) resetMatch();
+        if (phase == Phase.INTRO && (Gdx.input.isKeyJustPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.SPACE))) phase = Phase.FIGHT;
         if (Gdx.input.isKeyJustPressed(Keys.F1)) debug = !debug;
         if (Gdx.input.isKeyJustPressed(Keys.F2)) { // troca o lutador do P2
             idx2 = (idx2 + 1) % ROSTER.length;
@@ -115,6 +120,7 @@ public class Main extends ApplicationAdapter {
             spr1 = new FighterSprite(ROSTER[idx1] + ".png");
         }
 
+        sceneTime += Gdx.graphics.getDeltaTime();
         accumulator += Math.min(Gdx.graphics.getDeltaTime(), 0.25f);
         while (accumulator >= STEP) {
             step();
@@ -140,7 +146,9 @@ public class Main extends ApplicationAdapter {
         in2.block = Gdx.input.isKeyPressed(Keys.NUM_3);
         in2.jump = p2Jump; in2.punch = p2Punch; in2.kick = p2Kick;
 
-        if (phase == Phase.FIGHT) {
+        if (phase == Phase.INTRO) {
+            if (--phaseTimer <= 0) phase = Phase.FIGHT;
+        } else if (phase == Phase.FIGHT) {
             p1.update(in1, p2.x);
             p2.update(in2, p1.x);
             checkHit(p1, p2);
@@ -168,9 +176,8 @@ public class Main extends ApplicationAdapter {
         shape.setProjectionMatrix(camera.combined);
         shape.begin(ShapeRenderer.ShapeType.Filled);
 
-        // chão
-        shape.setColor(0.25f, 0.2f, 0.3f, 1f);
-        shape.rect(0, 0, WORLD_W, Fighter.GROUND);
+        // Cenário correspondente ao universo do adversário.
+        scenes.draw(shape, idx2, sceneTime);
 
 
         // barras de vida
@@ -200,9 +207,49 @@ public class Main extends ApplicationAdapter {
         font.draw(batch, "Rounds: " + wins1, 10, WORLD_H - 24);
         layout.setText(font, "Rounds: " + wins2);
         font.draw(batch, "Rounds: " + wins2, WORLD_W - 10 - layout.width, WORLD_H - 24);
-        if (phase != Phase.FIGHT) centered(message, WORLD_H / 2 + 20);
-        if (phase == Phase.MATCH_END) centered("Aperte R para jogar de novo", WORLD_H / 2);
+        if (phase == Phase.INTRO) {
+            drawCutsceneText();
+        } else if (phase == Phase.ROUND_END) {
+            centered(message, WORLD_H / 2 + 20);
+            centered("Prepare-se para o proximo round", WORLD_H / 2);
+        } else if (phase == Phase.MATCH_END) {
+            centered(message, WORLD_H / 2 + 20);
+            centered("Aperte R para jogar de novo", WORLD_H / 2);
+        }
         batch.end();
+    }
+
+    private void drawCutsceneText() {
+        String rival = sceneName(idx2);
+        String line = sceneDialogue(idx2);
+        centered("TORNEIO DO MULTIVERSO", WORLD_H / 2 + 37);
+        centered("UNIVERSO: " + rival, WORLD_H / 2 + 17);
+        centered(line, WORLD_H / 2 - 5);
+        centered("ENTER ou ESPACO para pular", WORLD_H / 2 - 27);
+    }
+
+    private String sceneName(int index) {
+        switch (index) {
+            case 1: return "CINZAS";
+            case 2: return "AELORIA";
+            case 3: return "NEON-9";
+            case 4: return "O VAZIO";
+            case 5: return "AMETISTA";
+            case 6: return "EIXO DO MULTIVERSO";
+            default: return "TERRAS SOMBRIAS";
+        }
+    }
+
+    private String sceneDialogue(int index) {
+        switch (index) {
+            case 1: return "RUSTY: Aqui, so os fortes sobrevivem.";
+            case 2: return "LYRA: Que a luz revele seu verdadeiro poder.";
+            case 3: return "VOLT: Vamos ver se voce acompanha minha velocidade!";
+            case 4: return "XERR: Sua realidade termina neste lugar.";
+            case 5: return "KAI-AME: Meu corpo pode se tornar qualquer arma.";
+            case 6: return "ZENITH: Eu sou aquilo que voce poderia ter sido.";
+            default: return "SOMBRIO: O multiverso vai cair diante de mim.";
+        }
     }
 
     private void drawFighter(Fighter f, Color color) {
