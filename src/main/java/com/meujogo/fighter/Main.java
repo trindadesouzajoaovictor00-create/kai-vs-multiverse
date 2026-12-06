@@ -201,6 +201,13 @@ public class Main extends ApplicationAdapter {
         if (h2 != null) shape.rect(h2.x, h2.y, h2.width, h2.height);
         shape.end();
 
+        if (phase == Phase.INTRO) {
+            shape.begin(ShapeRenderer.ShapeType.Filled);
+            shape.setColor(0.035f, 0.025f, 0.07f, 1f);
+            shape.rect(18, 52, WORLD_W - 36, 92);
+            shape.end();
+        }
+
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
         centered(String.valueOf((timer + 59) / 60), WORLD_H - 8);
