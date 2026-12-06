@@ -1,0 +1,11 @@
+Coloque nesta pasta os sprites PNG com estes nomes exatos:
+kai.png
+rusty.png
+lyra.png
+volt.png
+xerr.png
+kaiame.png
+zenith.png
+sombrio2.png
+
+O código carrega os sprites pelo nome, usando a pasta de assets como raiz.
