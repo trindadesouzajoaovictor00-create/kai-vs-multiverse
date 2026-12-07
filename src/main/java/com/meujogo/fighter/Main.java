@@ -37,7 +37,7 @@ public class Main extends ApplicationAdapter {
     private String message = "";
     private String storyTitle = "", storyText = "";
     private Texture titleTexture, storyTexture;
-    private boolean debug = false;
+    private boolean debug = false, cpuMode = true;
 
     private enum Phase { TITLE, STORY, FIGHT, ROUND_END, MATCH_END, ENDING }
     private Phase phase = Phase.TITLE;
@@ -211,6 +211,7 @@ public class Main extends ApplicationAdapter {
                 idx1 = (idx1 + 1) % ROSTER.length;
                 spr1.dispose(); spr1 = new FighterSprite(ROSTER[idx1] + ".png");
             }
+            if (Gdx.input.isKeyJustPressed(Keys.F4)) cpuMode = !cpuMode;
         }
 
         float delta = Math.min(Gdx.graphics.getDeltaTime(), 0.1f);
@@ -240,10 +241,20 @@ public class Main extends ApplicationAdapter {
         in1.block = Gdx.input.isKeyPressed(Keys.H);
         in1.jump = p1Jump; in1.punch = p1Punch; in1.kick = p1Kick;
 
-        in2.move = (Gdx.input.isKeyPressed(Keys.RIGHT) ? 1 : 0) - (Gdx.input.isKeyPressed(Keys.LEFT) ? 1 : 0);
-        in2.crouch = Gdx.input.isKeyPressed(Keys.DOWN);
-        in2.block = Gdx.input.isKeyPressed(Keys.NUM_3);
-        in2.jump = p2Jump; in2.punch = p2Punch; in2.kick = p2Kick;
+        if (cpuMode) {
+            float distance = Math.abs(p1.x - p2.x);
+            in2.move = distance > 38 ? (p2.x > p1.x ? -1 : 1) : 0;
+            in2.crouch = false;
+            in2.block = distance < 58 && p1.state == Fighter.State.ATTACK && timer % 3 == 0;
+            in2.jump = timer % 257 == 0 && distance > 45;
+            in2.punch = distance < 42 && timer % 48 == 0;
+            in2.kick = distance < 48 && timer % 83 == 0;
+        } else {
+            in2.move = (Gdx.input.isKeyPressed(Keys.RIGHT) ? 1 : 0) - (Gdx.input.isKeyPressed(Keys.LEFT) ? 1 : 0);
+            in2.crouch = Gdx.input.isKeyPressed(Keys.DOWN);
+            in2.block = Gdx.input.isKeyPressed(Keys.NUM_3);
+            in2.jump = p2Jump; in2.punch = p2Punch; in2.kick = p2Kick;
+        }
 
         p1.update(in1, p2.x);
         p2.update(in2, p1.x);
@@ -287,6 +298,7 @@ public class Main extends ApplicationAdapter {
         layout.setText(font, sceneName(idx2).toUpperCase());
         font.draw(batch, sceneName(idx2).toUpperCase(), WORLD_W - layout.width - 10, 204);
         centered(String.valueOf(Math.max(0, (timer + 59) / 60)), 184);
+        centered(cpuMode ? "MODO HISTORIA  |  F4: 2 JOGADORES" : "2 JOGADORES  |  F4: CPU", 8);
         font.draw(batch, "VITORIAS: " + wins1, 10, 190);
         layout.setText(font, "VITORIAS: " + wins2);
         font.draw(batch, "VITORIAS: " + wins2, WORLD_W - layout.width - 10, 190);
