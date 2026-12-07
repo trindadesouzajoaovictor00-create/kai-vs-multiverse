@@ -139,7 +139,7 @@ public class Main extends ApplicationAdapter {
             message = "A jornada de Kai foi interrompida.";
             return;
         }
-        if (idx2 >= 7) {
+        if (idx2 >= 6) {
             setStory("cut_final.png", "UM NOVO AMANHECER",
                 "O multiverso foi restaurado. Mas ecos de outras realidades ainda chamam por Kai.", Phase.ENDING);
             return;
@@ -338,7 +338,8 @@ public class Main extends ApplicationAdapter {
             shape.setColor(.015f,.012f,.045f,.92f);shape.rect(0,0,384,63);
             shape.setColor(.95f,.68f,.22f,1);shape.rect(0,62,384,1);
         } else {
-            scenes.draw(shape, idx2, sceneTime);
+            if (storyTexture == null) scenes.draw(shape, idx2, sceneTime);
+            else { shape.setColor(.008f,.006f,.025f,1); shape.rect(0,0,384,216); }
             shape.setColor(.008f,.006f,.025f,.92f);shape.rect(0,0,384,76);
             shape.setColor(.01f,.008f,.03f,1);shape.rect(0,194,384,22);
             shape.setColor(.88f,.58f,.19f,1);shape.rect(0,76,384,1);
@@ -349,6 +350,7 @@ public class Main extends ApplicationAdapter {
         shape.end();
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
+        if (phase != Phase.TITLE && storyTexture != null) batch.draw(storyTexture,0,0,WORLD_W,WORLD_H);
         font.setColor(Color.WHITE);
         if (phase == Phase.TITLE) {
             font.getData().setScale(1.35f);
@@ -406,7 +408,7 @@ public class Main extends ApplicationAdapter {
         float[][] colors={{1,.72f,.18f},{.65f,.38f,.16f},{.95f,.9f,.48f},{.18f,.8f,1},{.62f,.28f,.95f},{.8f,.25f,1},{1,.78f,.3f},{.65f,.08f,.28f}};
         float[] col=colors[Math.max(0,Math.min(7,character))];
         shape.setColor(col[0],col[1],col[2],.8f);shape.circle(cx,cy,13+pulse);
-        shape.setColor(1,1,1,.9f);float dir=fighter.facing;shape.rect(cx+dir*12,cy-2,dir*(25+pulse),4);
+        shape.setColor(1,1,1,.9f);float dir=fighter.facing;shape.rect(dir>0?cx+12:cx-(25+pulse),cy-2,25+pulse,4);
         for(int i=0;i<5;i++){float px=cx+dir*(18+i*7),py=cy+(float)Math.sin(sceneTime*18+i*2)*(8+i);shape.rect(px,py,3,3);}
     }
 
