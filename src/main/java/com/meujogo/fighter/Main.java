@@ -187,6 +187,7 @@ public class Main extends ApplicationAdapter {
                     "NARRADOR: Pela regra do torneio, os universos envolvidos foram destruidos.\n" +
                     "ZENITH: Uma possibilidade a menos. O ciclo continua.",
                     Phase.ENDING, "END"); break;
+            case "END": phase = Phase.ENDING; break;
             default: startFight(); break;
         }
     }
@@ -228,7 +229,7 @@ public class Main extends ApplicationAdapter {
         String arena = rival == 1 ? "arena_cinzas.png" : rival == 2 ? "arena_aeloria.png" :
             rival == 3 ? "arena_neon9.png" : rival == 4 ? "arena_vazio.png" :
             rival == 5 ? "arena_ametista.png" : "arena_eixo.png";
-        setStory("cut_abertura.png", arena, "UNIVERSO: " + sceneName(rival), text, Phase.STORY, "START_FIGHT");
+        setStory(null, arena, "UNIVERSO: " + sceneName(rival), text, Phase.STORY, "START_FIGHT");
     }
 
     private void advanceStory() {
@@ -248,7 +249,7 @@ public class Main extends ApplicationAdapter {
             case 4: post = "XERR: Voce encontrou equilibrio no vazio.\nKAI: Aprendi que ate o nada deixa rastros.\nXERR: A figura por tras do torneio luta como voce, mas nunca erra.\nXERR: Ela espera no Eixo."; break;
             default: post = "KAI-AME: Voce aprendeu a mudar sem abandonar quem e.\nKAI: Adaptacao nao e copiar uma forma. E escolher o que fazer com ela.\nKAI-AME: O organizador e uma versao sua. Ele espera no Eixo.\nKAI-AME: Eu vou com voce. Nao deixaremos outro universo cair."; break;
         }
-        setStory("cut_abertura.png", "arena_eixo.png", "DEPOIS DA BATALHA: " + sceneName(idx2),
+        setStory(null, arenaFile(idx2), "DEPOIS DA BATALHA: " + sceneName(idx2),
             post, Phase.STORY, idx2 == 5 ? "ALLIANCE" : "NEXT_RIVAL");
     }
 
@@ -274,7 +275,7 @@ public class Main extends ApplicationAdapter {
         idx1 = 0;
         idx2 = 1;
         replaceSprites();
-        if (storyTexture != null) { storyTexture.dispose(); storyTexture = null; }
+        disposeStoryTextures();
         phase = Phase.TITLE;
         resetRound();
     }
