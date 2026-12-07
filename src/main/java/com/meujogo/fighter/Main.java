@@ -36,7 +36,13 @@ public class Main extends ApplicationAdapter {
     private int timer, wins1, wins2;
     private String message = "";
     private String storyTitle = "", storyText = "";
-    private Texture titleTexture, storyTexture;
+    private String[] storyLines = new String[0];
+    private int storyLineIndex, visibleCharacters;
+    private float typewriterTimer;
+    private static final float TYPEWRITER_SPEED = 38f;
+    private String storyAction = "START_FIGHT";
+    private Texture titleTexture, storyTexture, storyBackground, portraitTexture;
+    private String currentPortrait = "";
     private boolean debug = false, cpuMode = true;
 
     private enum Phase { TITLE, STORY, FIGHT, ROUND_END, MATCH_END, ENDING }
@@ -76,20 +82,179 @@ public class Main extends ApplicationAdapter {
         }
     }
 
-    private void setStory(String file, String title, String text, Phase after) {
-        if (storyTexture != null) storyTexture.dispose();
-        storyTexture = loadTexture(file);
+    private Phase storyAfter = Phase.FIGHT;
+
+    private void setStory(String cutFile, String arenaFile, String title, String text, Phase after, String action) {
+        disposeStoryTextures();
+        storyTexture = loadOptionalTexture(cutFile);
+        storyBackground = storyTexture == null ? loadOptionalTexture(arenaFile) : null;
         storyTitle = title;
         storyText = text;
+        storyLines = text.split("\\n");
+        storyLineIndex = 0;
+        visibleCharacters = 0;
+        typewriterTimer = 0f;
         storyAfter = after;
+        storyAction = action;
+        updateSpeakerPortrait();
         phase = Phase.STORY;
     }
 
-    private Phase storyAfter = Phase.FIGHT;
+    private Texture loadOptionalTexture(String name) {
+        return name != null && Gdx.files.internal(name).exists() ? loadTexture(name) : null;
+    }
+
+    private void disposeStoryTextures() {
+        if (storyTexture != null) { storyTexture.dispose(); storyTexture = null; }
+        if (storyBackground != null) { storyBackground.dispose(); storyBackground = null; }
+        if (portraitTexture != null) { portraitTexture.dispose(); portraitTexture = null; }
+        currentPortrait = "";
+    }
+
+    private String currentLine() {
+        return storyLineIndex < storyLines.length ? storyLines[storyLineIndex] : "";
+    }
+
+    private String currentSpeaker() {
+        String line = currentLine();
+        int colon = line.indexOf(':');
+        return colon > 0 ? line.substring(0, colon).trim() : "NARRADOR";
+    }
+
+    private String currentDialogue() {
+        String line = currentLine();
+        int colon = line.indexOf(':');
+        return colon >= 0 ? line.substring(colon + 1).trim() : line;
+    }
+
+    private void updateSpeakerPortrait() {
+        String portrait;
+        switch (currentSpeaker().toLowerCase()) {
+            case "kai": portrait = "portrait_kai.png"; break;
+            case "rusty": portrait = "portrait_rusty.png"; break;
+            case "lyra": portrait = "portrait_lyra.png"; break;
+            case "volt": portrait = "portrait_volt.png"; break;
+            case "xerr": portrait = "portrait_xerr.png"; break;
+            case "kai-ame": portrait = "portrait_kaiame.png"; break;
+            case "zenith": portrait = "portrait_zenith.png"; break;
+            default: portrait = ""; break;
+        }
+        if (portrait.equals(currentPortrait)) return;
+        if (portraitTexture != null) { portraitTexture.dispose(); portraitTexture = null; }
+        currentPortrait = portrait;
+        if (!portrait.isEmpty()) portraitTexture = loadOptionalTexture(portrait);
+    }
 
     private void beginStory() {
-        setStory("cut_abertura.png", "O EIXO DO MULTIVERSO",
-            "Sete realidades foram reunidas em um torneio.\nKai precisa descobrir quem esta por tras do colapso.", Phase.FIGHT);
+        setStory("cut_abertura.png", "arena_eixo.png", "O EIXO DO MULTIVERSO",
+            "NARRADOR: Sete universos foram convocados para um torneio que ninguem pode recusar.\n" +
+            "NARRADOR: Quem perder tera sua realidade apagada. Se houver empate, os dois universos serao destruidos.\n" +
+            "KAI: Tenho dezesseis anos e sou a variante mais fraca do personagem ancora.\n" +
+            "KAI: Meu unico poder e me adaptar. Posso aprender com quem me enfrentar.",
+            Phase.STORY, "PRE_RUSTY");
+    }
+
+    private void finishStory() {
+        disposeStoryTextures();
+        switch (storyAction) {
+            case "PRE_RUSTY": showRivalIntro(1); break;
+            case "NEXT_RIVAL":
+                idx2++; replaceSprites(); wins1 = wins2 = 0; showRivalIntro(idx2); break;
+            case "ALLIANCE":
+                setStory("cut_revelacao.png", "arena_eixo.png", "UMA ALIANCA IMPROVAVEL",
+                    "KAI-AME: Eu perdi. Mas agora entendi: Zenith quer apagar ate nossas escolhas.\n" +
+                    "KAI-AME: Minha forma pode mudar. Eu abro caminho; voce termina a luta.\n" +
+                    "KAI: Nao confio em voce.\nKAI-AME: Otimo. Assim nenhum de nos precisa fingir.",
+                    Phase.STORY, "REVEAL_ZENITH"); break;
+            case "REVEAL_ZENITH":
+                idx2 = 6; replaceSprites(); wins1 = wins2 = 0;
+                setStory("cut_revelacao.png", "arena_eixo.png", "O ROSTO POR TRAS DO TORNEIO",
+                    "ZENITH: Sou Kai Prime, a sua versao perfeita. Adaptei todos os poderes e nunca perdi.\n" +
+                    "KAI: Entao voce e quem organizou o torneio.\n" +
+                    "ZENITH: Vou fundir todos os universos em um so. Sem perdas, sem incerteza.\n" +
+                    "KAI: Isso nao e salvar mundos. E tirar deles o direito de existir.",
+                    Phase.STORY, "START_FIGHT"); break;
+            case "GOOD_ENDING":
+                setStory("cut_final.png", "arena_eixo.png", "UM NOVO AMANHECER",
+                    "NARRADOR: Zenith foi derrotado. O mecanismo do torneio se desfez.\n" +
+                    "KAI-AME: As fronteiras estao voltando ao lugar.\n" +
+                    "KAI: Cada universo continua sendo seu proprio mundo. Ninguem sera fundido.\n" +
+                    "NARRADOR: As realidades foram restauradas. E Kai nao esta mais sozinho.",
+                    Phase.ENDING, "END"); break;
+            case "BAD_ENDING":
+                setStory("cut_destruicao.png", "arena_eixo.png", "O FIM DAS REALIDADES",
+                    "NARRADOR: Kai foi derrotado ou a luta terminou empatada.\n" +
+                    "NARRADOR: Pela regra do torneio, os universos envolvidos foram destruidos.\n" +
+                    "ZENITH: Uma possibilidade a menos. O ciclo continua.",
+                    Phase.ENDING, "END"); break;
+            default: startFight(); break;
+        }
+    }
+
+    private void showRivalIntro(int rival) {
+        String text;
+        switch (rival) {
+            case 1:
+                text = "RUSTY: Bem-vindo a Cinzas. Aqui ate o vento tenta roubar o que sobrou.\n" +
+                    "RUSTY: Meu mundo virou sucata depois de uma guerra entre dimensoes. Eu sobrevivi.\n" +
+                    "KAI: Nao vim tomar nada. Quero saber quem nos colocou neste torneio.\n" +
+                    "RUSTY: Entao aguenta firme. Perguntas nao param golpes."; break;
+            case 2:
+                text = "LYRA: Sou Lyra, guardia de Aeloria. Minha luz protege o que resta deste reino.\n" +
+                    "LYRA: O torneio promete salvar meu povo, mas exige que outro mundo desapareca.\n" +
+                    "KAI: Nao existe salvacao se ela depende de condenar inocentes.\n" +
+                    "LYRA: Prove que sua esperanca e mais forte que minha magia."; break;
+            case 3:
+                text = "VOLT: Volt, direto de Neon-9. Aqui tudo corre mais rapido, inclusive os problemas.\n" +
+                    "VOLT: Disseram que a vitoria garante energia infinita para minha cidade.\n" +
+                    "KAI: Alguem esta usando o desespero de voces para controlar o torneio.\n" +
+                    "VOLT: Conversa depois. Tenta acompanhar minha velocidade!"; break;
+            case 4:
+                text = "XERR: Eu sou Xerr. O Vazio nao tem ceu, chao ou memoria.\n" +
+                    "XERR: Vi uma presenca observando cada luta, sempre atras do portal.\n" +
+                    "KAI: Voce sabe quem organiza tudo isso?\n" +
+                    "XERR: Sei apenas que essa presenca tem o seu rosto."; break;
+            case 5:
+                text = "KAI-AME: Sou Kai-Ame, de Ametista. Meu corpo e uma arma que nunca para de mudar.\n" +
+                    "KAI-AME: Voce e uma versao incompleta. Eu tambem ja tentei provar que era suficiente.\n" +
+                    "KAI: Nao preciso ser perfeito. Preciso impedir que os universos sejam apagados.\n" +
+                    "KAI-AME: Entao mostre que sua adaptacao vale mais que minha forma."; break;
+            default:
+                text = "ZENITH: Voce chegou ao fim da trilha. Aqui todas as possibilidades convergem.\n" +
+                    "KAI: Nao vou deixar voce decidir o destino de todos.\n" +
+                    "ZENITH: Venha descobrir por que eu nunca precisei perder.\n" +
+                    "KAI: Nao preciso vencer como voce. So preciso vencer voce."; break;
+        }
+        String arena = rival == 1 ? "arena_cinzas.png" : rival == 2 ? "arena_aeloria.png" :
+            rival == 3 ? "arena_neon9.png" : rival == 4 ? "arena_vazio.png" :
+            rival == 5 ? "arena_ametista.png" : "arena_eixo.png";
+        setStory("cut_abertura.png", arena, "UNIVERSO: " + sceneName(rival), text, Phase.STORY, "START_FIGHT");
+    }
+
+    private void advanceStory() {
+        if (wins1 <= wins2) {
+            setStory("cut_destruicao.png", "arena_eixo.png", "O FIM DAS REALIDADES",
+                "NARRADOR: A derrota ou o empate acionou a regra final do torneio.\n" +
+                "NARRADOR: Os universos envolvidos foram destruidos.",
+                Phase.ENDING, "END");
+            return;
+        }
+        if (idx2 == 6) { finishStoryWithAction("GOOD_ENDING"); return; }
+        String post;
+        switch (idx2) {
+            case 1: post = "RUSTY: Voce luta como alguem que ainda acredita nas pessoas.\nKAI: Aprendi a transformar sua resistencia em movimento.\nRUSTY: O sinal que abriu o torneio veio de uma torre no Eixo.\nRUSTY: Havia alguem observando... alguem com o seu rosto."; break;
+            case 2: post = "LYRA: Sua adaptacao encontrou um caminho atraves da minha luz.\nKAI: Aprendi que poder tambem pode proteger.\nLYRA: A voz que anuncia as lutas vem de um lugar chamado Eixo.\nLYRA: Ela sabe o resultado antes mesmo do combate."; break;
+            case 3: post = "VOLT: Voce conseguiu acompanhar meus movimentos. Irritantemente bom.\nKAI: Aprendi a ler o ritmo antes de supera-lo.\nVOLT: A transmissao do torneio conhece todos os seus movimentos.\nVOLT: Parece programada por alguem que conhece voce."; break;
+            case 4: post = "XERR: Voce encontrou equilibrio no vazio.\nKAI: Aprendi que ate o nada deixa rastros.\nXERR: A figura por tras do torneio luta como voce, mas nunca erra.\nXERR: Ela espera no Eixo."; break;
+            default: post = "KAI-AME: Voce aprendeu a mudar sem abandonar quem e.\nKAI: Adaptacao nao e copiar uma forma. E escolher o que fazer com ela.\nKAI-AME: O organizador e uma versao sua. Ele espera no Eixo.\nKAI-AME: Eu vou com voce. Nao deixaremos outro universo cair."; break;
+        }
+        setStory("cut_abertura.png", "arena_eixo.png", "DEPOIS DA BATALHA: " + sceneName(idx2),
+            post, Phase.STORY, idx2 == 5 ? "ALLIANCE" : "NEXT_RIVAL");
+    }
+
+    private void finishStoryWithAction(String action) {
+        storyAction = action;
+        finishStory();
     }
 
     private void startFight() {
@@ -185,12 +350,15 @@ public class Main extends ApplicationAdapter {
 
         if (phase == Phase.TITLE && (Gdx.input.isKeyJustPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.SPACE))) {
             beginStory();
-        } else if (phase == Phase.STORY && (Gdx.input.isKeyJustPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.SPACE))) {
-            if (storyAfter == Phase.ENDING) {
-                phase = Phase.ENDING;
-            } else {
-                if (storyTexture != null) { storyTexture.dispose(); storyTexture = null; }
-                startFight();
+        } else if (phase == Phase.STORY) {
+            typewriterTimer += Math.min(Gdx.graphics.getDeltaTime(), 0.1f) * TYPEWRITER_SPEED;
+            visibleCharacters = Math.min(currentDialogue().length(), Math.max(visibleCharacters, (int) typewriterTimer));
+            if (Gdx.input.isKeyJustPressed(Keys.TAB)) finishStory();
+            else if (Gdx.input.isKeyJustPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.SPACE)) {
+                if (visibleCharacters < currentDialogue().length()) visibleCharacters = currentDialogue().length();
+                else if (storyLineIndex < storyLines.length - 1) {
+                    storyLineIndex++; visibleCharacters = 0; typewriterTimer = 0f; updateSpeakerPortrait();
+                } else finishStory();
             }
         } else if (phase == Phase.ENDING && (Gdx.input.isKeyJustPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.SPACE))) {
             resetStory();
@@ -318,9 +486,9 @@ public class Main extends ApplicationAdapter {
             centered("ENTER para o proximo round", WORLD_H / 2 - 12);
         } else if (phase == Phase.MATCH_END) {
             centered(message, WORLD_H / 2 + 16);
-            if (wins1 > wins2) centered("ENTER para continuar a historia", WORLD_H / 2 - 8);
-            else centered("R para tentar novamente", WORLD_H / 2 - 8);
-            if (Gdx.input.isKeyJustPressed(Keys.ENTER) && wins1 > wins2) advanceStory();
+            if (wins1 > wins2) centered("ENTER PARA CONTINUAR A HISTORIA", WORLD_H / 2 - 8);
+            else centered("ENTER: VER FINAL  |  R: TENTAR NOVAMENTE", WORLD_H / 2 - 8);
+            if (Gdx.input.isKeyJustPressed(Keys.ENTER)) advanceStory();
         }
         batch.end();
     }
@@ -338,23 +506,24 @@ public class Main extends ApplicationAdapter {
             shape.setColor(.015f,.012f,.045f,.92f);shape.rect(0,0,384,63);
             shape.setColor(.95f,.68f,.22f,1);shape.rect(0,62,384,1);
         } else {
-            if (storyTexture == null) scenes.draw(shape, idx2, sceneTime);
+            if (storyTexture == null && storyBackground == null) scenes.draw(shape, idx2, sceneTime);
             else { shape.setColor(.008f,.006f,.025f,1); shape.rect(0,0,384,216); }
-            shape.setColor(.008f,.006f,.025f,.92f);shape.rect(0,0,384,76);
+            shape.setColor(.008f,.006f,.025f,.94f);shape.rect(0,0,384,76);
             shape.setColor(.01f,.008f,.03f,1);shape.rect(0,194,384,22);
-            shape.setColor(.88f,.58f,.19f,1);shape.rect(0,76,384,1);
-            shape.setColor(.88f,.58f,.19f,1);shape.rect(0,193,384,1);
-            shape.setColor(.12f,.08f,.20f,1);shape.rect(10,85,3,98);
-            shape.setColor(.85f,.16f,.28f,1);shape.rect(10,85,3,Math.max(12,Math.min(98,storyText.length()*.7f)));
+            shape.setColor(.88f,.58f,.19f,1);shape.rect(0,76,384,1);shape.rect(0,193,384,1);
+            shape.setColor(.04f,.025f,.09f,1);shape.rect(17,84,66,66);
+            shape.setColor(.88f,.58f,.19f,1);shape.rect(17,84,66,1);shape.rect(17,149,66,1);
         }
         shape.end();
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        if (phase != Phase.TITLE && storyTexture != null) batch.draw(storyTexture,0,0,WORLD_W,WORLD_H);
+        if (phase != Phase.TITLE) {
+            if (storyTexture != null) batch.draw(storyTexture,0,0,WORLD_W,WORLD_H);
+            else if (storyBackground != null) batch.draw(storyBackground,0,0,WORLD_W,WORLD_H);
+        }
         font.setColor(Color.WHITE);
         if (phase == Phase.TITLE) {
-            font.getData().setScale(1.35f);
-            centered("KAI VS MULTIVERSE",158);
+            font.getData().setScale(1.35f); centered("KAI VS MULTIVERSE",158);
             font.getData().setScale(.65f);
             centered("O DESTINO DE SETE REALIDADES ESTA EM JOGO",132);
             centered("UMA JORNADA. MUITOS UNIVERSOS. UM SO KAI.",84);
@@ -362,12 +531,14 @@ public class Main extends ApplicationAdapter {
             centered("Q PODER ESPECIAL DURANTE A LUTA",29);
             centered("F4 ALTERNA CPU E VERSUS LOCAL",16);
         } else {
-            font.getData().setScale(.95f);
-            centered(storyTitle,178);
+            font.getData().setScale(.95f); centered(storyTitle,178);
+            font.getData().setScale(.62f); centered(currentSpeaker(),166);
+            if (portraitTexture != null) batch.draw(portraitTexture,20,87,60,60);
             font.getData().setScale(.72f);
-            drawWrapped(storyText,25,151);
+            String shown=currentDialogue().substring(0,Math.min(visibleCharacters,currentDialogue().length()));
+            drawWrapped(shown,96,139);
             font.getData().setScale(.65f);
-            centered(phase == Phase.ENDING ? "ENTER PARA VOLTAR AO MENU" : "ENTER / ESPACO PARA CONTINUAR",18);
+            centered("ENTER / ESPACO: AVANCAR     TAB: PULAR CENA",18);
             centered("REGISTRO DE TRANSMISSAO  //  MULTIVERSE ARCHIVE",7);
         }
         batch.end();
@@ -375,11 +546,17 @@ public class Main extends ApplicationAdapter {
     }
 
     private void drawWrapped(String text, float x, float y) {
-        String[] lines = text.split("\\n");
-        for (int i = 0; i < lines.length; i++) {
-            layout.setText(font, lines[i]);
-            font.draw(batch, lines[i], x, y - i * 13);
+        if (text.isEmpty()) return;
+        String[] words=text.split(" ");
+        String line=""; int row=0;
+        for(String word:words) {
+            String candidate=line.isEmpty()?word:line+" "+word;
+            layout.setText(font,candidate);
+            if(layout.width>270&&!line.isEmpty()) {
+                font.draw(batch,line,x,y-row*13); row++; line=word;
+            } else line=candidate;
         }
+        if(!line.isEmpty()&&row<3) font.draw(batch,line,x,y-row*13);
     }
 
     private String sceneName(int index) {
@@ -444,5 +621,7 @@ public class Main extends ApplicationAdapter {
         if (font != null) font.dispose();
         if (titleTexture != null) titleTexture.dispose();
         if (storyTexture != null) storyTexture.dispose();
+        if (storyBackground != null) storyBackground.dispose();
+        if (portraitTexture != null) portraitTexture.dispose();
     }
 }
