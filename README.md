@@ -1,5 +1,21 @@
 # Kai vs Multiverse
 
+## Atualização de implementação — 06/12/2026
+
+Foi adicionada uma primeira camada funcional de habilidades especiais no combate:
+- Cada personagem recebe um perfil de especial com nome, dano, alcance, área vertical e tempo próprios.
+- A barra de energia começa parcialmente carregada, recupera lentamente e é consumida ao usar o especial.
+- O jogador 1 ativa com **Q**; o jogador 2 com **Num 0**; a CPU também pode usar especiais.
+- A HUD mostra energia e o nome do especial; há um efeito visual de ativação.
+- As arenas procedurais foram redesenhadas com mais camadas e elementos ambientais. O Eixo agora tem o anel cósmico, fragmentos de realidades e plataformas; Terras Sombrias tem lua vermelha, espigões e névoa.
+- A tela inicial e a apresentação das cenas foram redesenhadas com composição cinematográfica. Quando os PNGs de cutscene existem em assets, o jogo os utiliza; caso contrário, apresenta o cenário procedural.
+- A campanha agora termina após a vitória sobre Zenith. Sombrio2 permanece no elenco técnico, sem ser uma luta extra depois do chefe final.
+
+**Validação pendente:** estas alterações foram gravadas no código, mas ainda precisam de gradle clean build e teste jogável no Codespace. Os especiais ainda são uma primeira implementação: não possuem animações exclusivas desenhadas por personagem, áudio, projéteis independentes ou balanceamento validado. As imagens de cutscene que não estiverem versionadas em src/main/assets não aparecerão em outra máquina.
+
+---
+
+
 Jogo de luta 2D em Java com libGDX, estética de pixel art/anime chibi e narrativa de torneio entre universos.
 
 > **Estado atual:** protótipo jogável em desenvolvimento. Já existem movimentação básica, golpes, vida, rounds, spritesheets, arenas procedurais e uma introdução simples antes da luta. O jogo ainda **não está finalizado**. Este README é também o plano de conclusão e a especificação para quem assumir o desenvolvimento.
@@ -251,6 +267,7 @@ As formas precisam afetar de verdade o combate e a apresentação visual. Não i
 | H | Defender | Num 3 | Defender |
 | J | Soco | Num 1 | Soco |
 | K | Chute | Num 2 | Chute |
+| Q | Poder especial (gasta energia) | Num 0 | Poder especial (gasta energia) |
 | R | Reiniciar partida | — | — |
 | F1 | Mostrar/ocultar hitboxes | — | — |
 | F2 | Trocar personagem do P2 | F3 | Trocar personagem do P1 |
