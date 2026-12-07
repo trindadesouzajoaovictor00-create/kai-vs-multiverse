@@ -98,8 +98,8 @@ public class Main extends ApplicationAdapter {
     }
 
     private void resetRound() {
-        p1 = new Fighter(90, 1);
-        p2 = new Fighter(270, -1);
+        p1 = new Fighter(90, 1, idx1);
+        p2 = new Fighter(270, -1, idx2);
         timer = ROUND_FRAMES;
         message = "";
     }
@@ -240,6 +240,7 @@ public class Main extends ApplicationAdapter {
         in1.crouch = Gdx.input.isKeyPressed(Keys.S);
         in1.block = Gdx.input.isKeyPressed(Keys.H);
         in1.jump = p1Jump; in1.punch = p1Punch; in1.kick = p1Kick;
+        in1.special = Gdx.input.isKeyPressed(Keys.Q);
 
         if (cpuMode) {
             float distance = Math.abs(p1.x - p2.x);
@@ -247,6 +248,7 @@ public class Main extends ApplicationAdapter {
             in2.crouch = false;
             in2.block = distance < 58 && p1.state == Fighter.State.ATTACK && timer % 3 == 0;
             in2.jump = timer % 257 == 0 && distance > 45;
+            in2.special = distance < 82 && timer % 211 == 0;
             in2.punch = distance < 42 && timer % 48 == 0;
             in2.kick = distance < 48 && timer % 83 == 0;
         } else {
@@ -254,6 +256,7 @@ public class Main extends ApplicationAdapter {
             in2.crouch = Gdx.input.isKeyPressed(Keys.DOWN);
             in2.block = Gdx.input.isKeyPressed(Keys.NUM_3);
             in2.jump = p2Jump; in2.punch = p2Punch; in2.kick = p2Kick;
+            in2.special = Gdx.input.isKeyPressed(Keys.NUM_0);
         }
 
         p1.update(in1, p2.x);
@@ -288,6 +291,10 @@ public class Main extends ApplicationAdapter {
         scenes.draw(shape, idx2, sceneTime);
         drawHealthBar(10, p1.health, false);
         drawHealthBar(WORLD_W - 10, p2.health, true);
+        drawEnergyBar(10, p1.getEnergy(), false);
+        drawEnergyBar(WORLD_W - 10, p2.getEnergy(), true);
+        drawSpecialEffect(p1, idx1);
+        drawSpecialEffect(p2, idx2);
         shape.end();
 
         batch.setProjectionMatrix(camera.combined);
@@ -299,6 +306,9 @@ public class Main extends ApplicationAdapter {
         font.draw(batch, sceneName(idx2).toUpperCase(), WORLD_W - layout.width - 10, 204);
         centered(String.valueOf(Math.max(0, (timer + 59) / 60)), 184);
         centered(cpuMode ? "MODO HISTORIA  |  F4: 2 JOGADORES" : "2 JOGADORES  |  F4: CPU", 8);
+        font.draw(batch, "Q: " + p1.getSpecialName(), 10, 170);
+        layout.setText(font, "ESPECIAL: NUM 0");
+        font.draw(batch, "ESPECIAL: NUM 0", WORLD_W - layout.width - 10, 170);
         font.draw(batch, "VITORIAS: " + wins1, 10, 190);
         layout.setText(font, "VITORIAS: " + wins2);
         font.draw(batch, "VITORIAS: " + wins2, WORLD_W - layout.width - 10, 190);
@@ -316,29 +326,50 @@ public class Main extends ApplicationAdapter {
     }
 
     private void drawStoryScreen() {
+        shape.begin(ShapeRenderer.ShapeType.Filled);
+        if (phase == Phase.TITLE) {
+            shape.setColor(.008f,.006f,.035f,1); shape.rect(0,0,WORLD_W,WORLD_H);
+            shape.setColor(.18f,.10f,.36f,1); shape.circle(192,125,77);
+            shape.setColor(.95f,.66f,.20f,1); shape.circle(192,125,69);
+            shape.setColor(.008f,.006f,.035f,1); shape.circle(192,125,62);
+            shape.setColor(.42f,.28f,.72f,1); shape.circle(192,125,54);
+            shape.setColor(.008f,.006f,.035f,1); shape.circle(192,125,49);
+            for(int i=0;i<48;i++){float x=(i*97+17)%384;float y=38+(i*53)%170;shape.setColor(.65f,.65f,1,1);shape.rect(x,y,1.5f,1.5f);}
+            shape.setColor(.015f,.012f,.045f,.92f);shape.rect(0,0,384,63);
+            shape.setColor(.95f,.68f,.22f,1);shape.rect(0,62,384,1);
+        } else {
+            scenes.draw(shape, idx2, sceneTime);
+            shape.setColor(.008f,.006f,.025f,.92f);shape.rect(0,0,384,76);
+            shape.setColor(.01f,.008f,.03f,1);shape.rect(0,194,384,22);
+            shape.setColor(.88f,.58f,.19f,1);shape.rect(0,76,384,1);
+            shape.setColor(.88f,.58f,.19f,1);shape.rect(0,193,384,1);
+            shape.setColor(.12f,.08f,.20f,1);shape.rect(10,85,3,98);
+            shape.setColor(.85f,.16f,.28f,1);shape.rect(10,85,3,Math.max(12,Math.min(98,storyText.length()*.7f)));
+        }
+        shape.end();
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        Texture image = phase == Phase.TITLE ? titleTexture : storyTexture;
-        if (image != null) batch.draw(image, 0, 0, WORLD_W, WORLD_H);
-        else {
-            // Fundo de seguranca caso algum PNG esteja ausente.
-            batch.end();
-            shape.begin(ShapeRenderer.ShapeType.Filled);
-            shape.setColor(0.035f, 0.02f, 0.08f, 1f);
-            shape.rect(0, 0, WORLD_W, WORLD_H);
-            shape.end();
-            batch.begin();
-        }
+        font.setColor(Color.WHITE);
         if (phase == Phase.TITLE) {
-            centered("ENTER / ESPACO PARA INICIAR", 28);
-            centered("MODO HISTORIA", 48);
+            font.getData().setScale(1.35f);
+            centered("KAI VS MULTIVERSE",158);
+            font.getData().setScale(.65f);
+            centered("O DESTINO DE SETE REALIDADES ESTA EM JOGO",132);
+            centered("UMA JORNADA. MUITOS UNIVERSOS. UM SO KAI.",84);
+            centered("ENTER / ESPACO  -  INICIAR CAMPANHA",48);
+            centered("Q PODER ESPECIAL DURANTE A LUTA",29);
+            centered("F4 ALTERNA CPU E VERSUS LOCAL",16);
         } else {
-            font.setColor(Color.WHITE);
-            centered(storyTitle, 42);
-            drawWrapped(storyText, 18, WORLD_H / 2 - 8);
-            centered(phase == Phase.ENDING ? "ENTER PARA VOLTAR AO MENU" : "ENTER / ESPACO PARA CONTINUAR", 12);
+            font.getData().setScale(.95f);
+            centered(storyTitle,178);
+            font.getData().setScale(.72f);
+            drawWrapped(storyText,25,151);
+            font.getData().setScale(.65f);
+            centered(phase == Phase.ENDING ? "ENTER PARA VOLTAR AO MENU" : "ENTER / ESPACO PARA CONTINUAR",18);
+            centered("REGISTRO DE TRANSMISSAO  //  MULTIVERSE ARCHIVE",7);
         }
         batch.end();
+        font.getData().setScale(.65f);
     }
 
     private void drawWrapped(String text, float x, float y) {
@@ -360,6 +391,23 @@ public class Main extends ApplicationAdapter {
             case 7: return "TERRAS SOMBRIAS";
             default: return "EIXO DO MULTIVERSO";
         }
+    }
+
+    private void drawEnergyBar(float anchorX,float energy,boolean rightSide) {
+        float w=140,h=4,y=WORLD_H-23,x=rightSide?anchorX-w:anchorX;
+        shape.setColor(.025f,.02f,.08f,1);shape.rect(x,y,w,h);
+        shape.setColor(.25f,.42f,.95f,1);
+        float fill=w*energy/100f;shape.rect(rightSide?x+w-fill:x,y,fill,h);
+    }
+    private void drawSpecialEffect(Fighter fighter,int character) {
+        if(!fighter.isSpecial()) return;
+        float cx=fighter.x+Fighter.W/2,cy=fighter.y+24;
+        float pulse=5+(float)Math.sin(sceneTime*28)*3;
+        float[][] colors={{1,.72f,.18f},{.65f,.38f,.16f},{.95f,.9f,.48f},{.18f,.8f,1},{.62f,.28f,.95f},{.8f,.25f,1},{1,.78f,.3f},{.65f,.08f,.28f}};
+        float[] col=colors[Math.max(0,Math.min(7,character))];
+        shape.setColor(col[0],col[1],col[2],.8f);shape.circle(cx,cy,13+pulse);
+        shape.setColor(1,1,1,.9f);float dir=fighter.facing;shape.rect(cx+dir*12,cy-2,dir*(25+pulse),4);
+        for(int i=0;i<5;i++){float px=cx+dir*(18+i*7),py=cy+(float)Math.sin(sceneTime*18+i*2)*(8+i);shape.rect(px,py,3,3);}
     }
 
     private void drawHealthBar(float anchorX, int health, boolean rightSide) {
