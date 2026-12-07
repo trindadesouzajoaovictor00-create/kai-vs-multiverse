@@ -40,3 +40,14 @@ java {
 application {
     mainClass = 'com.meujogo.lwjgl3.Lwjgl3Launcher'
 }
+
+
+// Gera os PNGs originais de arena, cutscenes, capa e retratos antes de executar.
+tasks.register('generateGameArt', Exec) {
+    workingDir projectDir
+    commandLine 'java', 'tools/GenerateGameArt.java'
+}
+
+tasks.named('run') {
+    dependsOn tasks.named('generateGameArt')
+}
