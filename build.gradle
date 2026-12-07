@@ -33,7 +33,7 @@ sourceSets {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
@@ -41,8 +41,7 @@ application {
     mainClass = 'com.meujogo.lwjgl3.Lwjgl3Launcher'
 }
 
-
-// Gera os PNGs originais de arena, cutscenes, capa e retratos antes de executar.
+// Gera as artes antes de executar o jogo.
 tasks.register('generateGameArt', Exec) {
     workingDir projectDir
     commandLine 'java', 'tools/GenerateGameArt.java'
