@@ -175,9 +175,12 @@ public class Main extends ApplicationAdapter {
         if (phase == Phase.TITLE && (Gdx.input.isKeyJustPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.SPACE))) {
             beginStory();
         } else if (phase == Phase.STORY && (Gdx.input.isKeyJustPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.SPACE))) {
-            if (storyTexture != null) { storyTexture.dispose(); storyTexture = null; }
-            if (storyAfter == Phase.ENDING) phase = Phase.ENDING;
-            else startFight();
+            if (storyAfter == Phase.ENDING) {
+                phase = Phase.ENDING;
+            } else {
+                if (storyTexture != null) { storyTexture.dispose(); storyTexture = null; }
+                startFight();
+            }
         } else if (phase == Phase.ENDING && (Gdx.input.isKeyJustPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.SPACE))) {
             resetStory();
         }
