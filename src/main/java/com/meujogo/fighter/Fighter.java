@@ -4,128 +4,98 @@ import com.badlogic.gdx.math.Rectangle;
 
 public class Fighter {
     public enum State { IDLE, WALK, JUMP, CROUCH, BLOCK, ATTACK, HIT }
-
-    /** Dados de um golpe (frames de 1/60s). */
     public static class Attack {
         final int startup, active, recovery, damage;
         final float reach, height, yOffset;
-        Attack(int s, int a, int r, int dmg, float reach, float h, float yOff) {
-            startup = s; active = a; recovery = r; damage = dmg;
-            this.reach = reach; this.height = h; this.yOffset = yOff;
+        Attack(int s,int a,int r,int dmg,float reach,float h,float yOff) {
+            startup=s; active=a; recovery=r; damage=dmg; this.reach=reach; this.height=h; yOffset=yOff;
         }
-        int total() { return startup + active + recovery; }
+        int total(){ return startup+active+recovery; }
     }
-
-    public static final Attack PUNCH = new Attack(5, 4, 10, 8, 14, 12, 18);
-    public static final Attack KICK  = new Attack(8, 5, 14, 14, 16, 12, 8);
-
-    /** Entradas de um frame. */
     public static class Input {
         public int move;
-        public boolean jump, crouch, punch, kick, block;
+        public boolean jump,crouch,punch,kick,block,special;
     }
+    public static final float W=24,H=48,H_CROUCH=30,GROUND=30;
+    public static final float SPEED=1.5f,JUMP_FORCE=8f,GRAVITY=.45f;
+    private static final int SPECIAL_COST=35;
+    private static final String[] SPECIAL_NAMES={"RUPTURA SOLAR","CANO QUEBRADO","CORTE DE LUZ","SEQUENCIA RELAMPAGO","GRAVIDADE ZERO","LAMINA ROXA","JUÍZO DO EIXO","MARÉ SOMBRIA"};
+    private static final Attack[] SPECIALS={
+        new Attack(10,8,24,22,62,30,8),
+        new Attack(8,5,22,25,48,26,7),
+        new Attack(9,7,25,23,76,34,10),
+        new Attack(4,12,28,5,42,28,8),
+        new Attack(12,9,30,27,92,52,0),
+        new Attack(7,8,24,21,58,38,4),
+        new Attack(14,10,36,32,110,60,0),
+        new Attack(9,9,30,26,70,48,0)
+    };
 
-    public static final float W = 24, H = 48, H_CROUCH = 30, GROUND = 30;
-    public static final float SPEED = 1.5f, JUMP_FORCE = 8f, GRAVITY = 0.45f;
-
-    public float x, y, vy;
-    public int facing = 1;
-    public int health = 100;
-    public State state = State.IDLE;
+    public float x,y,vy;
+    public int facing=1,health=100;
+    public State state=State.IDLE;
     public boolean hitConnected;
-
     private Attack current;
-    private int attackFrame, hitstun;
+    private int attackFrame,hitstun,characterId;
+    private float energy=50f;
+    private boolean specialAttack;
+    private int specialCooldown;
 
-    public Fighter(float x, int facing) {
-        this.x = x;
-        this.y = GROUND;
-        this.facing = facing;
+    public Fighter(float x,int facing){ this(x,facing,0); }
+    public Fighter(float x,int facing,int characterId){
+        this.x=x; this.y=GROUND; this.facing=facing; this.characterId=Math.max(0,Math.min(7,characterId));
     }
 
-    public void update(Input in, float opponentX) {
-        boolean onGround = y <= GROUND && vy <= 0;
-
-        if (hitstun > 0) {
-            hitstun--;
-            state = State.HIT;
-            if (hitstun == 0) state = State.IDLE;
-        } else if (state == State.ATTACK) {
+    public void update(Input in,float opponentX){
+        boolean onGround=y<=GROUND && vy<=0;
+        if(specialCooldown>0) specialCooldown--;
+        energy=Math.min(100f,energy+.035f);
+        if(hitstun>0){ hitstun--; state=State.HIT; if(hitstun==0) state=State.IDLE; }
+        else if(state==State.ATTACK){
             attackFrame++;
-            if (attackFrame >= current.total()) state = State.IDLE;
+            if(attackFrame>=current.total()){ state=State.IDLE; specialAttack=false; }
         } else {
-            facing = opponentX >= x ? 1 : -1;
-
-            if (onGround && (in.punch || in.kick)) {
-                current = in.kick ? KICK : PUNCH;
-                state = State.ATTACK;
-                attackFrame = 0;
-                hitConnected = false;
-            } else if (onGround && in.block) {
-                state = State.BLOCK;
-            } else if (onGround && in.crouch) {
-                state = State.CROUCH;
-            } else {
-                x += in.move * SPEED;
-                if (in.jump && onGround) vy = JUMP_FORCE;
-                if (!onGround) state = State.JUMP;
-                else state = (in.move != 0) ? State.WALK : State.IDLE;
+            facing=opponentX>=x?1:-1;
+            if(onGround && in.special && energy>=SPECIAL_COST && specialCooldown==0){
+                current=SPECIALS[characterId]; energy-=SPECIAL_COST; specialCooldown=50;
+                specialAttack=true; state=State.ATTACK; attackFrame=0; hitConnected=false;
+            } else if(onGround && (in.punch||in.kick)){
+                current=in.kick?new Attack(8,5,14,14,16,12,8):new Attack(5,4,10,8,14,12,18);
+                specialAttack=false; state=State.ATTACK; attackFrame=0; hitConnected=false;
+            } else if(onGround&&in.block) state=State.BLOCK;
+            else if(onGround&&in.crouch) state=State.CROUCH;
+            else {
+                x+=in.move*SPEED;
+                if(in.jump&&onGround) vy=JUMP_FORCE;
+                if(!onGround) state=State.JUMP;
+                else state=in.move!=0?State.WALK:State.IDLE;
             }
         }
-
-        if (y > GROUND || vy > 0) {
-            vy -= GRAVITY;
-            y += vy;
-            if (y <= GROUND) { y = GROUND; vy = 0; }
-        }
-
-        x = Math.max(0, Math.min(Main.WORLD_W - W, x));
+        if(y>GROUND||vy>0){ vy-=GRAVITY; y+=vy; if(y<=GROUND){y=GROUND;vy=0;} }
+        x=Math.max(0,Math.min(Main.WORLD_W-W,x));
     }
-
-    public float getHeight() {
-        return state == State.CROUCH ? H_CROUCH : H;
+    public float getHeight(){return state==State.CROUCH?H_CROUCH:H;}
+    public Rectangle getHurtbox(){return new Rectangle(x,y,W,getHeight());}
+    public Rectangle getHitbox(){
+        if(state!=State.ATTACK||attackFrame<current.startup||attackFrame>=current.startup+current.active)return null;
+        float reach=current.reach;
+        float hx=facing==1?x+W:x-reach;
+        return new Rectangle(hx,y+current.yOffset,reach,current.height);
     }
-
-    public Rectangle getHurtbox() {
-        return new Rectangle(x, y, W, getHeight());
-    }
-
-    public Rectangle getHitbox() {
-        if (state != State.ATTACK) return null;
-        if (attackFrame < current.startup || attackFrame >= current.startup + current.active) return null;
-        float hx = facing == 1 ? x + W : x - current.reach;
-        return new Rectangle(hx, y + current.yOffset, current.reach, current.height);
-    }
-
-    public boolean isKick() {
-        return current == KICK;
-    }
-
-    /** 0 = startup, 1 = ativo, 2 = recovery. */
-    public int getAttackPhase() {
-        if (current == null) return 0;
-        if (attackFrame < current.startup) return 0;
-        if (attackFrame < current.startup + current.active) return 1;
+    public boolean isKick(){return !specialAttack&&current!=null&&current.damage==14;}
+    public boolean isSpecial(){return specialAttack&&state==State.ATTACK;}
+    public String getSpecialName(){return SPECIAL_NAMES[characterId];}
+    public float getEnergy(){return energy;}
+    public int getAttackPhase(){
+        if(current==null)return 0;
+        if(attackFrame<current.startup)return 0;
+        if(attackFrame<current.startup+current.active)return 1;
         return 2;
     }
-
-    public int getDamage() {
-        return current == null ? 0 : current.damage;
+    public int getDamage(){return current==null?0:current.damage;}
+    public void takeHit(int damage,int knockbackDir){
+        if(state==State.BLOCK){health=Math.max(0,health-Math.max(1,damage/5));x+=knockbackDir*3;energy=Math.min(100,energy+2);return;}
+        health=Math.max(0,health-damage);hitstun=18;state=State.HIT;x+=knockbackDir*6;energy=Math.min(100,energy+8);
     }
-
-    public void takeHit(int damage, int knockbackDir) {
-        if (state == State.BLOCK) {
-            health = Math.max(0, health - Math.max(1, damage / 5));
-            x += knockbackDir * 3;
-            return;
-        }
-        health = Math.max(0, health - damage);
-        hitstun = 18;
-        state = State.HIT;
-        x += knockbackDir * 6;
-    }
-
-    public boolean isAlive() {
-        return health > 0;
-    }
+    public boolean isAlive(){return health>0;}
 }
