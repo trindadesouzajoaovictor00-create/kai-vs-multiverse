@@ -253,6 +253,17 @@ public class Main extends ApplicationAdapter {
             post, Phase.STORY, idx2 == 5 ? "ALLIANCE" : "NEXT_RIVAL");
     }
 
+    private String arenaFile(int index) {
+        switch (index) {
+            case 1: return "arena_cinzas.png";
+            case 2: return "arena_aeloria.png";
+            case 3: return "arena_neon9.png";
+            case 4: return "arena_vazio.png";
+            case 5: return "arena_ametista.png";
+            default: return "arena_eixo.png";
+        }
+    }
+
     private void finishStoryWithAction(String action) {
         storyAction = action;
         finishStory();
@@ -297,33 +308,6 @@ public class Main extends ApplicationAdapter {
             phase = Phase.MATCH_END;
         } else {
             phase = Phase.ROUND_END;
-        }
-    }
-
-    private void advanceStory() {
-        if (wins1 <= wins2) {
-            message = "A jornada de Kai foi interrompida.";
-            return;
-        }
-        if (idx2 >= 6) {
-            setStory("cut_final.png", "UM NOVO AMANHECER",
-                "O multiverso foi restaurado. Mas ecos de outras realidades ainda chamam por Kai.", Phase.ENDING);
-            return;
-        }
-
-        idx2++;
-        replaceSprites();
-        wins1 = wins2 = 0;
-
-        if (idx2 == 6) {
-            setStory("cut_revelacao.png", "O ROSTO POR TRAS DO DESTINO",
-                "Kai encara alguem identico a si mesmo.\nZENITH: Eu sou a sua possibilidade perfeita.", Phase.FIGHT);
-        } else if (idx2 == 7) {
-            setStory("cut_destruicao.png", "O COLAPSO",
-                "As realidades estao se partindo. O vazio consome tudo.\nKai: Entao esta luta decide o destino de todos.", Phase.FIGHT);
-        } else {
-            setStory("cut_abertura.png", "UNIVERSO: " + sceneName(idx2),
-                storyDialogue(idx2), Phase.FIGHT);
         }
     }
 
