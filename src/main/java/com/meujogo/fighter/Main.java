@@ -156,7 +156,18 @@ public class Main extends ApplicationAdapter {
             setStory("cut_destruicao.png", "O COLAPSO",
                 "As realidades estao se partindo. O vazio consome tudo.\nKai: Entao esta luta decide o destino de todos.", Phase.FIGHT);
         } else {
-            startFight();
+            setStory("cut_abertura.png", "UNIVERSO: " + sceneName(idx2),
+                storyDialogue(idx2), Phase.FIGHT);
+        }
+    }
+
+    private String storyDialogue(int index) {
+        switch (index) {
+            case 2: return "LYRA: A luz de Aeloria nao vai cair diante de voce.\nKai: Vim descobrir por que os mundos estao sendo reunidos.";
+            case 3: return "VOLT: Neon-9 nao para por ninguem!\nKai: Entao vou ter que acompanhar sua velocidade.";
+            case 4: return "XERR: O Vazio apaga tudo o que toca.\nKai: Ainda existe escolha. Eu vou provar.";
+            case 5: return "KAI-AME: Voce nao sabe o que existe dentro de voce.\nKai: Talvez seja hora de descobrir.";
+            default: return "RUSTY: Aqui, so os fortes sobrevivem.\nKai: Nao vim lutar por gloria. Vim salvar os mundos.";
         }
     }
 
