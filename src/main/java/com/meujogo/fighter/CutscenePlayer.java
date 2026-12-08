@@ -43,6 +43,7 @@ public final class CutscenePlayer {
     private int dialogueFrames;
     private float typewriterAccumulator;
     private int stepIndex;
+    private CutsceneStep activeStep;
     private int stepFrame;
     private float frameAccumulator;
     private float fadeAlpha;
@@ -149,14 +150,14 @@ public final class CutscenePlayer {
     private float actorMoveFromX, actorMoveFromY;
 
     private CutsceneStep currentStep() {
-        if (scene == null || stepIndex < 0 || stepIndex >= scene.getSteps().size()) return null;
-        return scene.getSteps().get(stepIndex);
+        return activeStep;
     }
 
     /** Executa acoes instantaneas ate encontrar uma acao com duracao ou dialogo. */
     private void enterNextStep() {
         while (scene != null && stepIndex < scene.getSteps().size()) {
-            CutsceneStep step = scene.getSteps().get(stepIndex);
+            CutsceneStep step = scene.getSteps().get(stepIndex++);
+            activeStep = step;
             stepFrame = 0;
             switch (step.type) {
                 case BACKGROUND:
@@ -214,6 +215,7 @@ public final class CutscenePlayer {
             }
             stepIndex++;
         }
+        activeStep = null;
         completed = true;
     }
 
@@ -400,6 +402,7 @@ public final class CutscenePlayer {
         activeBackground = null;
         activePortrait = null;
         scene = null;
+        activeStep = null;
         completed = false;
     }
 
