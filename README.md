@@ -6,11 +6,12 @@ A Fase 1 do roteiro foi aprovada. A implementacao inicial da Fase 2 agora aprese
 - Os atores usam os spritesheets originais dos lutadores. `FighterSprite.frame(row, column)` e `frameForAnimation(row, elapsedSeconds)` fornecem quadros sem depender do estado de combate.
 - Dialogos aparecem letra por letra. ENTER/ESPACO revela a fala e avanca; TAB pula a cena. R nao reinicia a campanha durante uma cutscene.
 - Cada fala permanece pelo menos 240 frames e ganha tempo adicional quando o texto exige mais leitura.
+- A cena pos-vitoria de Rusty e iniciada apenas depois de vencer a luta; a pista dele leva a campanha a Lyra.
 - Sao suportados fundo de arena, atores, flip de direcao, animacao por linha, movimento, espera, tremor, fade e brilho.
 - A primeira imagem gerada de Ayla foi recortada em `ayla.png` com grade 6x8 e retratos separados `portrait_ayla.png` e `portrait_ayla_triste.png`. Os sprites originais existentes nao foram substituidos.
 - A imagem original fornecia cinco poses de caminhada distintas; a sexta celula dessa linha repete a quinta para completar as seis colunas. O pacote de arte de maior resolucao acompanha a entrega.
 
-**Escopo desta fase:** apenas prologo, convocacao e cena de apresentacao de Rusty. As cenas dos demais rivais continuam para fases posteriores, conforme o plano aprovado.
+**Escopo desta fase:** prologo, convocacao, apresentacao de Rusty antes da luta e cena pos-vitoria. Depois de vencer Rusty, ele reconhece a persistencia de Kai, conta que a Ayla de Cinzas lidera o acampamento que ele protege, explica por que mantinha distancia dela e revela a pista da torre no Eixo e da figura com o rosto de Kai. A campanha so avanca para Lyra depois dessa cena. As cutscenes dos demais rivais continuam para fases posteriores, conforme o plano aprovado.
 
 **Validacao:** `gradle clean build` passou no GitHub Actions com Java 25 (run 47959387014). Testes visuais e jogaveis dentro do jogo ainda nao foram realizados. A presenca de placeholders para sprites/retratos opcionais ausentes evita falha de carregamento, mas nao substitui os testes visuais no jogo.
 
