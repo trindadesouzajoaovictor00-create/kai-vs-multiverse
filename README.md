@@ -12,7 +12,7 @@ A Fase 1 do roteiro foi aprovada. A implementacao inicial da Fase 2 agora aprese
 
 **Escopo desta fase:** apenas prologo, convocacao e cena de apresentacao de Rusty. As cenas dos demais rivais continuam para fases posteriores, conforme o plano aprovado.
 
-**Validacao:** build limpa e testes jogaveis ainda precisam ser executados nesta branch. A presenca de placeholders para sprites/retratos opcionais ausentes evita falha de carregamento, mas nao substitui os testes visuais no jogo.
+**Validacao:** `gradle clean build` passou no GitHub Actions com Java 25 (run 47959387014). Testes visuais e jogaveis dentro do jogo ainda nao foram realizados. A presenca de placeholders para sprites/retratos opcionais ausentes evita falha de carregamento, mas nao substitui os testes visuais no jogo.
 
 ---
 
