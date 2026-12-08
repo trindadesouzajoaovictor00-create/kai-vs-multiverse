@@ -19,7 +19,7 @@ public final class AmetistaFormEditor {
     private final Vector3 pointer=new Vector3();
     private int slot, cursorX=8, cursorY=8, selectedAttribute;
     private boolean leftWasDown,rightWasDown;
-    private String status="Clique para pintar; botão direito apaga.";
+    private String status="Clique para pintar; botao direito apaga.";
 
     public AmetistaFormEditor(AmetistaFormRepository repository) {
         this.repository=repository;
@@ -68,12 +68,12 @@ public final class AmetistaFormEditor {
         AmetistaForm f=forms[slot];
         int[] values={f.getDamageTenths(),f.getSpeedTenths(),f.getRangeTenths(),f.getEffectTenths()};
         int next=values[selectedAttribute]+delta;
-        if(next<0|| (delta>0&&f.getRemainingTenths()==0)){status="Orçamento insuficiente.";return;}
+        if(next<0|| (delta>0&&f.getRemainingTenths()==0)){status="Orcamento insuficiente.";return;}
         values[selectedAttribute]=next;
         f.setAttributes(values[0],values[1],values[2],values[3]);
         status="Atributo atualizado.";
     }
-    public void save(){repository.saveAll(forms);status="Três formas salvas em "+AmetistaFormRepository.FILE_NAME;}
+    public void save(){repository.saveAll(forms);status="Tres formas salvas em "+AmetistaFormRepository.FILE_NAME;}
     public void draw(ShapeRenderer shape,SpriteBatch batch,BitmapFont font,Viewport viewport,OrthographicCamera camera) {
         shape.setProjectionMatrix(camera.combined);
         shape.begin(ShapeRenderer.ShapeType.Filled);
