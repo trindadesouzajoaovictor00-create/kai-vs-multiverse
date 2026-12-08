@@ -249,7 +249,7 @@ public class Main extends ApplicationAdapter {
         if (learnedMoveId != null) {
             Gdx.app.getPreferences("KaiVsMultiverse").putString("kai.permanentMoves", kaiAdaptation.serializePermanentMoves()).flush();
         }
-        String learnedLine = learnedMoveId == null ? "" : "KAI: Aprendi " + Fighter.getAdaptedMoveName(learnedMoveId) + ".\\n";
+        String learnedLine = learnedMoveId == null ? "" : "KAI: Aprendi " + Fighter.getAdaptedMoveName(learnedMoveId) + ".\n";
         String post = "";
         switch (idx2) {
             case 1: post += "RUSTY: Voce luta como alguem que ainda acredita nas pessoas.\nKAI: Aprendi a transformar sua resistencia em movimento.\nRUSTY: O sinal que abriu o torneio veio de uma torre no Eixo.\nRUSTY: Havia alguem observando... alguem com o seu rosto."; break;
@@ -375,7 +375,7 @@ public class Main extends ApplicationAdapter {
                 spr1.dispose(); spr1 = new FighterSprite(ROSTER[idx1] + ".png");
             }
             if (Gdx.input.isKeyJustPressed(Keys.F4)) cpuMode = !cpuMode;
-            if (idx1 == 0) {
+            if (phase == Phase.FIGHT && idx1 == 0) {
                 if (Gdx.input.isKeyJustPressed(Keys.P)) pendingAdaptedMoveId = kaiAdaptation.getTemporaryMoveId();
                 if (Gdx.input.isKeyJustPressed(Keys.U)) pendingAdaptedMoveId = kaiAdaptation.getPermanentMoveId(0);
                 if (Gdx.input.isKeyJustPressed(Keys.I)) pendingAdaptedMoveId = kaiAdaptation.getPermanentMoveId(1);
