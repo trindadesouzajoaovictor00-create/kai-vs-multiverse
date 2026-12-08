@@ -213,7 +213,6 @@ public final class CutscenePlayer {
                 default:
                     break;
             }
-            stepIndex++;
         }
         activeStep = null;
         completed = true;
