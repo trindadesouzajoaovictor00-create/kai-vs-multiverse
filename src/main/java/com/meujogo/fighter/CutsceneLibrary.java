@@ -160,7 +160,7 @@ public final class CutsceneLibrary {
 
     /** Pos-vitoria de Volt: ele escolhe recuperar a propria voz. */
     public static Cutscene voltAfter(String learnedMoveName) {
-        return characterScene("VOLT_AFTER", "ALÉM DAS PECAS",
+        return characterScene("VOLT_AFTER", "ALEM DAS PECAS",
             "arena_neon9.png", 3, "volt", "volt.png", "portrait_volt.png",
             withLearnedMove(new String[][] {
                 {"VOLT", "Voce leu meu ritmo em vez de tentar correr mais que ele. Isso foi irritante... e bom."},
