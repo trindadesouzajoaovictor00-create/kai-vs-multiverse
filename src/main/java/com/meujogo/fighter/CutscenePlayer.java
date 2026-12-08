@@ -119,7 +119,8 @@ public final class CutscenePlayer {
             typewriterAccumulator += TYPEWRITER_SPEED / 60f;
             int reveal = (int) typewriterAccumulator;
             if (reveal > visibleCharacters) visibleCharacters = Math.min(dialogue.length(), reveal);
-            if (dialogueFrames >= step.durationFrames) enterNextStep();
+            int readableFrames = (int) Math.ceil(dialogue.length() * 60f / TYPEWRITER_SPEED) + 30;
+            if (dialogueFrames >= Math.max(step.durationFrames, readableFrames)) enterNextStep();
             return;
         }
 
