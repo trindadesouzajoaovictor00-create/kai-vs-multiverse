@@ -422,8 +422,8 @@ public class Main extends ApplicationAdapter {
             in2.crouch = false;
             in2.block = distance < 58 && p1.state == Fighter.State.ATTACK && timer % 3 == 0;
             in2.jump = timer % 257 == 0 && distance > 45;
-            in2.special = distance < 108 && timer % 211 == 0;
-            in2.alternateSpecial = in2.special && p2.shouldUseAlternateSpecial(distance,p1.state);
+            in2.alternateSpecial = p2.shouldUseAlternateSpecial(distance,p1.state);
+            in2.special = distance < p2.getSpecialMaxReach(in2.alternateSpecial) && timer % 211 == 0;
             in2.punch = distance < 42 && timer % 48 == 0;
             in2.kick = distance < 48 && timer % 83 == 0;
         } else {
