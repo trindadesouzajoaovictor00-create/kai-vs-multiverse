@@ -45,7 +45,7 @@ public class Fighter {
     private static final Attack[] ALTERNATE_SPECIALS={
         null,
         new Attack(10,5,26,5,72,32,2,24,13,3,1,1,0,EffectType.DUST_BURST),
-        new Attack(4,4,20,9,42,32,4,27,14,4,1,1,22,EffectType.ARCANE_STEP),
+        new Attack(4,4,20,9,42,32,4,27,14,4,1,1,30,EffectType.ARCANE_STEP),
         new Attack(10,4,27,6,78,48,0,31,23,3,1,1,0,EffectType.EMP_PULSE),
         new Attack(10,6,25,9,102,20,14,33,19,5,1,1,0,EffectType.STAR_TENTACLE),
         new Attack(11,9,29,4,70,28,7,34,12,3,3,3,0,EffectType.CRYSTAL_SHARDS),
@@ -180,6 +180,11 @@ public class Fighter {
             case 6: return distance>64f || opponentState==State.BLOCK;
             default: return false;
         }
+    }
+    public float getSpecialMaxReach(boolean alternate) {
+        Attack attack=alternate && ALTERNATE_SPECIALS[characterId]!=null
+            ? ALTERNATE_SPECIALS[characterId] : SPECIALS[characterId];
+        return attack.reach+W+attack.dashDistance;
     }
     public static boolean isAdaptableMoveId(String moveId) {
         if(moveId==null) return false;
