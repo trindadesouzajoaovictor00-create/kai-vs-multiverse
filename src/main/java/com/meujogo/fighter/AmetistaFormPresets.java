@@ -6,11 +6,11 @@ public final class AmetistaFormPresets {
     public static AmetistaForm create(String id) {
         int cost;
         String name;
-        if ("lamina".equals(id)) { name="Lâmina"; cost=3; }
+        if ("lamina".equals(id)) { name="Lamina"; cost=3; }
         else if ("martelo".equals(id)) { name="Martelo"; cost=4; }
         else if ("escudo".equals(id)) { name="Escudo"; cost=2; }
         else if ("chicote".equals(id)) { name="Chicote"; cost=3; }
-        else if ("canhao".equals(id)) { name="Canhão"; cost=4; }
+        else if ("canhao".equals(id)) { name="Canhao"; cost=4; }
         else if ("pernas-mola".equals(id)) { name="Pernas-mola"; cost=3; }
         else throw new IllegalArgumentException("Forma predefinida desconhecida: "+id);
         boolean[][] mask=shape(id,cost);
