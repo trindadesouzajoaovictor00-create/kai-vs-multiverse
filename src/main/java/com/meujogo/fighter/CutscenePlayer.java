@@ -282,7 +282,7 @@ public final class CutscenePlayer {
         shape.begin(ShapeRenderer.ShapeType.Filled);
         for (ActorRuntime actor : actors.values()) {
             if (!actor.visible) continue;
-            if (actor.id.equals(glowActor) && glowFrames > 0) {
+            if (actor.definition.id.equals(glowActor) && glowFrames > 0) {
                 shape.setColor(.98f, .66f, .34f, .25f);
                 shape.circle(actor.x + 26f + offsetX, actor.y + actor.definition.drawHeight * .53f,
                     28f + (float) Math.sin(sceneTime * 9f) * 3f);
