@@ -26,6 +26,8 @@ public class Fighter {
         public int move;
         public boolean jump,crouch,punch,kick,block,special,alternateSpecial;
         public String adaptedMoveId;
+        public AmetistaForm ametistaForm;
+        public boolean ametistaTransformed;
     }
     public static final float W=24,H=48,H_CROUCH=30,GROUND=30;
     public static final float SPEED=1.5f,JUMP_FORCE=8f,GRAVITY=.45f;
@@ -65,6 +67,8 @@ public class Fighter {
     private String currentMoveName, currentMoveId, startedAdaptedMoveId;
     private int hitsLanded, lastHitFrame=-1, hitEffectFrames;
     private EffectType lastHitEffect=EffectType.NONE;
+    private AmetistaForm activeAmetistaForm;
+    private boolean ametistaTransformed;
 
     public Fighter(float x,int facing){ this(x,facing,0); }
     public Fighter(float x,int facing,int characterId){
@@ -72,6 +76,8 @@ public class Fighter {
     }
     public void update(Input in,float opponentX){
         boolean onGround=y<=GROUND && vy<=0;
+        activeAmetistaForm=in.ametistaForm;
+        ametistaTransformed=in.ametistaTransformed && activeAmetistaForm!=null;
         if(specialCooldown>0) specialCooldown--;
         if(hitEffectFrames>0) hitEffectFrames--;
         energy=Math.min(100f,energy+.035f);
@@ -94,13 +100,27 @@ public class Fighter {
                     startSpecial(chosen,moveId,moveName);
                 }
             } else if(onGround && (in.punch||in.kick)){
-                current=in.kick?new Attack(8,5,14,14,16,12,8,0,18,6,1,1,0,EffectType.NONE):new Attack(5,4,10,8,14,12,18,0,18,6,1,1,0,EffectType.NONE);
+                if(ametistaTransformed) {
+                    int[] bounds=activeAmetistaForm.getBounds();
+                    int extraDamage=activeAmetistaForm.getDamageTenths()/10;
+                    int extraSpeed=activeAmetistaForm.getSpeedTenths()/10;
+                    int extraRange=activeAmetistaForm.getRangeTenths()/10;
+                    int extraEffect=activeAmetistaForm.getEffectTenths()/5;
+                    int baseDamage=in.kick?14:8, baseRecovery=in.kick?14:10;
+                    float shapeReach=Math.max(12,bounds[2]*2f+extraRange);
+                    float shapeHeight=Math.max(8,bounds[3]*2f);
+                    float shapeY=bounds[1]*2f;
+                    current=new Attack(in.kick?8:5,in.kick?5:4,Math.max(6,baseRecovery+activeAmetistaForm.getPixelCount()/10-extraSpeed),
+                        baseDamage+extraDamage,shapeReach,shapeHeight,shapeY,0,18+extraEffect,6,1,1,0,EffectType.NONE);
+                } else {
+                    current=in.kick?new Attack(8,5,14,14,16,12,8,0,18,6,1,1,0,EffectType.NONE):new Attack(5,4,10,8,14,12,18,0,18,6,1,1,0,EffectType.NONE);
+                }
                 specialAttack=false; currentMoveName=null; currentMoveId=null;
                 state=State.ATTACK; attackFrame=0; hitConnected=false; hitsLanded=0; lastHitFrame=-1;
             } else if(onGround&&in.block) state=State.BLOCK;
             else if(onGround&&in.crouch) state=State.CROUCH;
             else {
-                x+=in.move*SPEED;
+                x+=in.move*SPEED*(ametistaTransformed?1f+activeAmetistaForm.getSpeedTenths()/100f:1f);
                 if(in.jump&&onGround) vy=JUMP_FORCE;
                 if(!onGround) state=State.JUMP;
                 else state=in.move!=0?State.WALK:State.IDLE;
@@ -121,6 +141,12 @@ public class Fighter {
         if(!canConnectHit()) return null;
         float reach=current.reach;
         float hx=facing==1?x+W:x-reach;
+        if(ametistaTransformed && !specialAttack && current.damage>=8) {
+            int[] bounds=activeAmetistaForm.getBounds();
+            reach=Math.max(12,bounds[2]*2f+activeAmetistaForm.getRangeTenths()/10f);
+            float height=Math.max(8,bounds[3]*2f);
+            return new Rectangle(hx,y+bounds[1]*2f,reach,height);
+        }
         return new Rectangle(hx,y+current.yOffset,reach,current.height);
     }
     public boolean canConnectHit() {
