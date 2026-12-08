@@ -1,3 +1,21 @@
+## Atualizacao de narrativa e cutscenes iniciais — 08/12/2026
+
+A Fase 1 do roteiro foi aprovada. A implementacao inicial da Fase 2 agora apresenta o prologo escolar, a convocacao do torneio e a chegada a Cinzas antes da luta contra Rusty.
+
+- O sistema de cutscenes e orientado a dados: `Cutscene`, `CutsceneActor`, `CutsceneStep` e `CutscenePlayer`.
+- Os atores usam os spritesheets originais dos lutadores. `FighterSprite.frame(row, column)` e `frameForAnimation(row, elapsedSeconds)` fornecem quadros sem depender do estado de combate.
+- Dialogos aparecem letra por letra. ENTER/ESPACO revela a fala e avanca; TAB pula a cena. R nao reinicia a campanha durante uma cutscene.
+- Cada fala permanece pelo menos 240 frames e ganha tempo adicional quando o texto exige mais leitura.
+- Sao suportados fundo de arena, atores, flip de direcao, animacao por linha, movimento, espera, tremor, fade e brilho.
+- A primeira imagem gerada de Ayla foi recortada em `ayla.png` com grade 6x8 e retratos separados `portrait_ayla.png` e `portrait_ayla_triste.png`. Os sprites originais existentes nao foram substituidos.
+- A imagem original fornecia cinco poses de caminhada distintas; a sexta celula dessa linha repete a quinta para completar as seis colunas. O pacote de arte de maior resolucao acompanha a entrega.
+
+**Escopo desta fase:** apenas prologo, convocacao e cena de apresentacao de Rusty. As cenas dos demais rivais continuam para fases posteriores, conforme o plano aprovado.
+
+**Validacao:** build limpa e testes jogaveis ainda precisam ser executados nesta branch. A presenca de placeholders para sprites/retratos opcionais ausentes evita falha de carregamento, mas nao substitui os testes visuais no jogo.
+
+---
+
 # Kai vs Multiverse
 
 ## Atualização de implementação — 07/12/2026
