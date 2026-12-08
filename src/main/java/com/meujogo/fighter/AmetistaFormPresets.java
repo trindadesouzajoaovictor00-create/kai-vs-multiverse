@@ -14,7 +14,7 @@ public final class AmetistaFormPresets {
     }
     public static String[] ids() { return new String[]{"lamina","martelo","escudo","chicote","canhao","pernas-mola"}; }
     private static AmetistaForm form(String name,int pixels,boolean[][] mask) {
-        return new AmetistaForm(name,mask,0,0,0,0);
+        int used=0; for(boolean[] row:mask) for(boolean pixel:row) if(pixel) used++;\n        int remaining=100-used;\n        return new AmetistaForm(name,mask,remaining*4/10,remaining*2/10,remaining*3/10,remaining-(remaining*4/10)-(remaining*2/10)-(remaining*3/10));
     }
     private static boolean[][] shape(int cost) {
         boolean[][] m=new boolean[16][16];
