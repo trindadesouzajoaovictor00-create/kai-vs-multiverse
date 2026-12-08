@@ -390,4 +390,4 @@ A campanha agora usa o sistema de cutscenes para apresentar e concluir as batalh
 - Perder ou empatar em uma batalha oficial continua levando ao final de destruicao. Sombrio2 e a excecao: como nao representa um universo, pode ser enfrentado novamente.
 - Depois da cena de vitoria sobre Zenith, o epilogo feliz existente e exibido normalmente.
 
-**Validacao desta ampliacao:** aguardando o resultado do GitHub Actions para gradle clean build. A verificacao visual dentro do jogo ainda precisa ser feita; a compilacao automatizada, sozinha, nao confirma o ritmo das cenas ou o posicionamento dos sprites.
+**Validacao desta ampliacao:** `gradle clean build` passou no GitHub Actions com Java 25 (run [47960662547](https://github.com/trindadesouzajoaovictor00-create/kai-vs-multiverse/actions/runs/47960662547), commit `45b3757d58bf98343c3c17c023c4d577379ea41b`). A verificacao visual dentro do jogo ainda precisa ser feita; a compilacao automatizada, sozinha, nao confirma o ritmo das cenas ou o posicionamento dos sprites.
