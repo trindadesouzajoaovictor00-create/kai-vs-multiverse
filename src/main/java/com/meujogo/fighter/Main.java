@@ -45,7 +45,7 @@ public class Main extends ApplicationAdapter {
     private String currentPortrait = "";
     private boolean debug = false, cpuMode = true;
 
-    private enum Phase { TITLE, STORY, FIGHT, ROUND_END, MATCH_END, ENDING }
+    private enum Phase { TITLE, STORY, FIGHT, ROUND_END, MATCH_END, ENDING, AMETISTA_EDITOR }
     private Phase phase = Phase.TITLE;
     private static final String[] ROSTER = {"kai", "rusty", "lyra", "volt", "xerr", "kaiame", "zenith", "sombrio2"};
     private int idx1 = 0, idx2 = 1;
@@ -54,6 +54,9 @@ public class Main extends ApplicationAdapter {
     private final Fighter.Input in1 = new Fighter.Input();
     private final Fighter.Input in2 = new Fighter.Input();
     private final KaiAdaptation kaiAdaptation = new KaiAdaptation();
+    private AmetistaFormRepository ametistaRepository;
+    private AmetistaFormEditor ametistaEditor;
+    private final AmetistaTransformation ametistaTransformation = new AmetistaTransformation();
     private String pendingAdaptedMoveId;
     private MoveEffectSprite moveEffects;
 
@@ -68,6 +71,7 @@ public class Main extends ApplicationAdapter {
         font.getRegion().getTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
         kaiAdaptation.loadPermanentMoves(Gdx.app.getPreferences("KaiVsMultiverse").getString("kai.permanentMoves", ""));
+        ametistaRepository = new AmetistaFormRepository();
         moveEffects = new MoveEffectSprite();
         titleTexture = loadTexture("title.png");
         spr1 = new FighterSprite(ROSTER[idx1] + ".png");
@@ -247,6 +251,7 @@ public class Main extends ApplicationAdapter {
             return;
         }
         if (idx2 == 6) { finishStoryWithAction("GOOD_ENDING"); return; }
+        if (idx2 == 5 && !ametistaRepository.isUnlocked()) ametistaRepository.unlock();
         String learnedMoveId = kaiAdaptation.learnMostUsedMove();
         if (learnedMoveId != null) {
             Gdx.app.getPreferences("KaiVsMultiverse").putString("kai.permanentMoves", kaiAdaptation.serializePermanentMoves()).flush();
@@ -345,7 +350,14 @@ public class Main extends ApplicationAdapter {
             resetStory();
         }
 
-        if (phase == Phase.TITLE && (Gdx.input.isKeyJustPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.SPACE))) {
+        if (phase == Phase.TITLE && ametistaRepository.isUnlocked() && Gdx.input.isKeyJustPressed(Keys.C)) {
+            ametistaEditor = new AmetistaFormEditor(ametistaRepository);
+            phase = Phase.AMETISTA_EDITOR;
+        } else if (phase == Phase.AMETISTA_EDITOR) {
+            if (Gdx.input.isKeyJustPressed(Keys.ENTER)) { ametistaEditor.save(); ametistaEditor = null; phase = Phase.TITLE; }
+            else if (Gdx.input.isKeyJustPressed(Keys.ESCAPE)) { ametistaEditor = null; phase = Phase.TITLE; }
+            else ametistaEditor.update(viewport, camera);
+        } else if (phase == Phase.TITLE && (Gdx.input.isKeyJustPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.SPACE))) {
             beginStory();
         } else if (phase == Phase.STORY) {
             typewriterTimer += Math.min(Gdx.graphics.getDeltaTime(), 0.1f) * TYPEWRITER_SPEED;
@@ -379,9 +391,15 @@ public class Main extends ApplicationAdapter {
             if (Gdx.input.isKeyJustPressed(Keys.F4)) cpuMode = !cpuMode;
             if (phase == Phase.FIGHT && idx1 == 0) {
                 if (Gdx.input.isKeyJustPressed(Keys.P)) pendingAdaptedMoveId = kaiAdaptation.getTemporaryMoveId();
-                if (Gdx.input.isKeyJustPressed(Keys.U)) pendingAdaptedMoveId = kaiAdaptation.getPermanentMoveId(0);
-                if (Gdx.input.isKeyJustPressed(Keys.I)) pendingAdaptedMoveId = kaiAdaptation.getPermanentMoveId(1);
-                if (Gdx.input.isKeyJustPressed(Keys.O)) pendingAdaptedMoveId = kaiAdaptation.getPermanentMoveId(2);
+                boolean shift=Gdx.input.isKeyPressed(Keys.SHIFT_LEFT)||Gdx.input.isKeyPressed(Keys.SHIFT_RIGHT);
+                if (shift && Gdx.input.isKeyJustPressed(Keys.U)) pendingAdaptedMoveId = kaiAdaptation.getPermanentMoveId(0);
+                if (shift && Gdx.input.isKeyJustPressed(Keys.I)) pendingAdaptedMoveId = kaiAdaptation.getPermanentMoveId(1);
+                if (shift && Gdx.input.isKeyJustPressed(Keys.O)) pendingAdaptedMoveId = kaiAdaptation.getPermanentMoveId(2);
+                if (!shift && ametistaRepository.isUnlocked()) {
+                    if (Gdx.input.isKeyJustPressed(Keys.U)) ametistaTransformation.request(0);
+                    if (Gdx.input.isKeyJustPressed(Keys.I)) ametistaTransformation.request(1);
+                    if (Gdx.input.isKeyJustPressed(Keys.O)) ametistaTransformation.request(2);
+                }
             }
         }
 
@@ -414,6 +432,10 @@ public class Main extends ApplicationAdapter {
         in1.special = Gdx.input.isKeyPressed(Keys.Q);
         in1.alternateSpecial = in1.special && Gdx.input.isKeyPressed(Keys.S);
         in1.adaptedMoveId = idx1 == 0 ? pendingAdaptedMoveId : null;
+        ametistaTransformation.update();
+        int activeFormSlot=(idx1==0 && ametistaRepository.isUnlocked())?ametistaTransformation.getActiveSlot():-1;
+        in1.ametistaForm=activeFormSlot>=0?ametistaRepository.getForm(activeFormSlot):null;
+        in1.ametistaTransformed=activeFormSlot>=0;
         pendingAdaptedMoveId = null;
 
         if (cpuMode) {
@@ -466,6 +488,10 @@ public class Main extends ApplicationAdapter {
         viewport.apply();
         shape.setProjectionMatrix(camera.combined);
 
+        if (phase == Phase.AMETISTA_EDITOR) {
+            if (ametistaEditor != null) ametistaEditor.draw(shape,batch,font,viewport,camera);
+            return;
+        }
         if (phase == Phase.TITLE || phase == Phase.STORY || phase == Phase.ENDING) {
             drawStoryScreen();
             return;
@@ -476,8 +502,10 @@ public class Main extends ApplicationAdapter {
         drawHealthBar(10, p1.health, false);
         drawHealthBar(WORLD_W - 10, p2.health, true);
         drawEnergyBar(10, p1.getEnergy(), false);
+        if(idx1==0 && ametistaRepository.isUnlocked()) drawAmetistaEnergyBar();
         drawEnergyBar(WORLD_W - 10, p2.getEnergy(), true);
         drawSpecialEffect(p1, idx1);
+        if(in1.ametistaTransformed && in1.ametistaForm!=null) drawAmetistaForm(in1.ametistaForm,p1);
         drawSpecialEffect(p2, idx2);
         drawHitEffect(p1);
         drawHitEffect(p2);
@@ -511,6 +539,10 @@ public class Main extends ApplicationAdapter {
             learned += " " + (slot == 0 ? "U" : slot == 1 ? "I" : "O") + "=" + (moveId == null ? "-" : Fighter.getAdaptedMoveName(moveId));
         }
         font.draw(batch, learned, 10, 146);
+        if(idx1==0 && ametistaRepository.isUnlocked()) {
+            String formStatus=ametistaTransformation.isTransitioning()?"TRANSFORMANDO "+ametistaTransformation.getTransitionFrames()+"f":ametistaTransformation.isTransformed()?"FORMA "+(ametistaTransformation.getActiveSlot()+1):"U/I/O: FORMAS | SHIFT+U/I/O: GOLPES";
+            font.draw(batch,formStatus,10,122);
+        }
         if(idx1!=0) font.draw(batch, "Q+S: " + Fighter.getAlternateSpecialName(idx1), 10, 134);
         layout.setText(font, "ESPECIAL: NUM 0");
         font.draw(batch, "ESPECIAL: NUM 0", WORLD_W - layout.width - 10, 170);
@@ -567,6 +599,7 @@ public class Main extends ApplicationAdapter {
             centered("ENTER / ESPACO  -  INICIAR CAMPANHA",48);
             centered("Q PODER ESPECIAL DURANTE A LUTA",29);
             centered("F4 ALTERNA CPU E VERSUS LOCAL",16);
+            if(ametistaRepository.isUnlocked()) centered("C: EDITOR DE FORMAS AMETISTA",5);
         } else {
             font.getData().setScale(.95f); centered(storyTitle,178);
             font.getData().setScale(.62f); centered(currentSpeaker(),166);
