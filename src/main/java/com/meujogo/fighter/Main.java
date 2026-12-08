@@ -174,6 +174,35 @@ public class Main extends ApplicationAdapter {
         } else if ("RUSTY_INTRO".equals(finishedId)) {
             kaiAdaptation.beginMatch();
             startFight();
+        } else if ("RUSTY_AFTER".equals(finishedId)
+            || "LYRA_AFTER".equals(finishedId)
+            || "VOLT_AFTER".equals(finishedId)
+            || "XERR_AFTER".equals(finishedId)) {
+            idx2++;
+            replaceSprites();
+            wins1 = wins2 = 0;
+            showRivalIntro(idx2);
+        } else if ("LYRA_INTRO".equals(finishedId)
+            || "VOLT_INTRO".equals(finishedId)
+            || "XERR_INTRO".equals(finishedId)
+            || "KAIAME_INTRO".equals(finishedId)
+            || "ZENITH_INTRO".equals(finishedId)
+            || "SOMBRIO2_INTRO".equals(finishedId)
+            || "RUSTY_INTRO".equals(finishedId)) {
+            kaiAdaptation.beginMatch();
+            startFight();
+        } else if ("KAIAME_AFTER".equals(finishedId)) {
+            idx2 = 7;
+            replaceSprites();
+            wins1 = wins2 = 0;
+            startCutscene(CutsceneLibrary.sombrio2Intro());
+        } else if ("SOMBRIO2_AFTER".equals(finishedId)) {
+            idx2 = 6;
+            replaceSprites();
+            wins1 = wins2 = 0;
+            startCutscene(CutsceneLibrary.zenithIntro());
+        } else if ("ZENITH_AFTER".equals(finishedId)) {
+            finishStoryWithAction("GOOD_ENDING");
         } else {
             startFight();
         }
@@ -199,6 +228,11 @@ public class Main extends ApplicationAdapter {
                     "ZENITH: Vou fundir todos os universos em um so. Sem perdas, sem incerteza.\n" +
                     "KAI: Isso nao e salvar mundos. E tirar deles o direito de existir.",
                     Phase.STORY, "START_FIGHT"); break;
+            case "RETRY_SHADOW":
+                wins1 = wins2 = 0;
+                kaiAdaptation.beginMatch();
+                startFight();
+                break;
             case "GOOD_ENDING":
                 setStory("cut_final.png", "arena_eixo.png", "UM NOVO AMANHECER",
                     "NARRADOR: Zenith foi derrotado. O mecanismo do torneio se desfez.\n" +
@@ -219,6 +253,15 @@ public class Main extends ApplicationAdapter {
 
     private void showRivalIntro(int rival) {
         kaiAdaptation.beginMatch();
+        switch (rival) {
+            case 2: startCutscene(CutsceneLibrary.lyraIntro()); return;
+            case 3: startCutscene(CutsceneLibrary.voltIntro()); return;
+            case 4: startCutscene(CutsceneLibrary.xerrIntro()); return;
+            case 5: startCutscene(CutsceneLibrary.kaiAmeIntro()); return;
+            case 6: startCutscene(CutsceneLibrary.zenithIntro()); return;
+            case 7: startCutscene(CutsceneLibrary.sombrio2Intro()); return;
+            default: break;
+        }
         String text;
         switch (rival) {
             case 1:
@@ -259,6 +302,15 @@ public class Main extends ApplicationAdapter {
     }
 
     private void advanceStory() {
+        // Sombrio2 e apenas um teste construido por Zenith, nao um universo em disputa.
+        // Se Kai perder, pode tentar novamente sem acionar o final de destruicao.
+        if (idx2 == 7 && wins1 <= wins2) {
+            setStory(null, "arena_sombrias.png", "O ESPELHO AINDA ESTA DE PE",
+                "SOMBRIO2: Seus dados ainda nao foram suficientes. Tente outra vez.\n" +
+                "KAI: Eu ainda posso aprender. Vamos de novo.",
+                Phase.STORY, "RETRY_SHADOW");
+            return;
+        }
         if (wins1 <= wins2) {
             setStory("cut_destruicao.png", "arena_eixo.png", "O FIM DAS REALIDADES",
                 "NARRADOR: A derrota ou o empate acionou a regra final do torneio.\n" +
@@ -266,24 +318,40 @@ public class Main extends ApplicationAdapter {
                 Phase.ENDING, "END");
             return;
         }
-        if (idx2 == 6) { finishStoryWithAction("GOOD_ENDING"); return; }
+        if (idx2 == 6) {
+            startCutscene(CutsceneLibrary.zenithAfter());
+            return;
+        }
+        // Sombrio2 e uma copia de vigilancia, nao uma fonte de golpes permanentes.
+        if (idx2 == 7) {
+            startCutscene(CutsceneLibrary.sombrio2After(null));
+            return;
+        }
         if (idx2 == 5 && !ametistaRepository.isUnlocked()) ametistaRepository.unlock();
+
         String learnedMoveId = kaiAdaptation.learnMostUsedMove();
         if (learnedMoveId != null) {
-            Gdx.app.getPreferences("KaiVsMultiverse").putString("kai.permanentMoves", kaiAdaptation.serializePermanentMoves()).flush();
+            Gdx.app.getPreferences("KaiVsMultiverse")
+                .putString("kai.permanentMoves", kaiAdaptation.serializePermanentMoves()).flush();
         }
-        String learnedLine = learnedMoveId == null ? "" : "KAI: Aprendi " + Fighter.getAdaptedMoveName(learnedMoveId) + ".\n";
-        String post = "";
+        String learnedMoveName = learnedMoveId == null ? null : Fighter.getAdaptedMoveName(learnedMoveId);
+
+        if (idx2 == 1) {
+            startCutscene(CutsceneLibrary.rustyAfter(learnedMoveName));
+            return;
+        }
         switch (idx2) {
-            case 1: post += "RUSTY: Voce luta como alguem que ainda acredita nas pessoas.\nKAI: Aprendi a transformar sua resistencia em movimento.\nRUSTY: O sinal que abriu o torneio veio de uma torre no Eixo.\nRUSTY: Havia alguem observando... alguem com o seu rosto."; break;
-            case 2: post += "LYRA: Sua adaptacao encontrou um caminho atraves da minha luz.\nKAI: Aprendi que poder tambem pode proteger.\nLYRA: A voz que anuncia as lutas vem de um lugar chamado Eixo.\nLYRA: Ela sabe o resultado antes mesmo do combate."; break;
-            case 3: post += "VOLT: Voce conseguiu acompanhar meus movimentos. Irritantemente bom.\nKAI: Aprendi a ler o ritmo antes de supera-lo.\nVOLT: A transmissao do torneio conhece todos os seus movimentos.\nVOLT: Parece programada por alguem que conhece voce."; break;
-            case 4: post += "XERR: Voce encontrou equilibrio no vazio.\nKAI: Aprendi que ate o nada deixa rastros.\nXERR: A figura por tras do torneio luta como voce, mas nunca erra.\nXERR: Ela espera no Eixo."; break;
-            default: post += "KAI-AME: Voce aprendeu a mudar sem abandonar quem e.\nKAI: Adaptacao nao e copiar uma forma. E escolher o que fazer com ela.\nKAI-AME: O organizador e uma versao sua. Ele espera no Eixo.\nKAI-AME: Eu vou com voce. Nao deixaremos outro universo cair."; break;
+            case 2: startCutscene(CutsceneLibrary.lyraAfter(learnedMoveName)); return;
+            case 3: startCutscene(CutsceneLibrary.voltAfter(learnedMoveName)); return;
+            case 4: startCutscene(CutsceneLibrary.xerrAfter(learnedMoveName)); return;
+            case 5: startCutscene(CutsceneLibrary.kaiAmeAfter(learnedMoveName)); return;
+            default:
+                setStory(null, arenaFile(idx2), "DEPOIS DA BATALHA: " + sceneName(idx2),
+                    "KAI: A cada luta, entendo melhor o que significa continuar.\n" +
+                    "NARRADOR: Uma nova passagem se abriu no Eixo.",
+                    Phase.STORY, "NEXT_RIVAL");
+                return;
         }
-        post = learnedLine + post;
-        setStory(null, arenaFile(idx2), "DEPOIS DA BATALHA: " + sceneName(idx2),
-            post, Phase.STORY, idx2 == 5 ? "ALLIANCE" : "NEXT_RIVAL");
     }
 
     private String arenaFile(int index) {
@@ -293,6 +361,7 @@ public class Main extends ApplicationAdapter {
             case 3: return "arena_neon9.png";
             case 4: return "arena_vazio.png";
             case 5: return "arena_ametista.png";
+            case 7: return "arena_sombrias.png";
             default: return "arena_eixo.png";
         }
     }
@@ -673,6 +742,24 @@ public class Main extends ApplicationAdapter {
         shape.setColor(.25f,.42f,.95f,1);
         float fill=w*energy/100f;shape.rect(rightSide?x+w-fill:x,y,fill,h);
     }
+    private void drawAmetistaEnergyBar() {
+        float x=10,y=WORLD_H-30,w=140,h=4;
+        shape.setColor(.035f,.015f,.08f,1);shape.rect(x,y,w,h);
+        shape.setColor(.68f,.25f,.95f,1);
+        shape.rect(x,y,w*ametistaTransformation.getEnergy()/100f,h);
+    }
+
+    private void drawAmetistaForm(AmetistaForm form,Fighter fighter) {
+        float cell=1.35f;
+        float startX=fighter.facing>0?fighter.x+Fighter.W:fighter.x-16*cell;
+        float startY=fighter.y+12f;
+        shape.setColor(.76f,.42f,1f,.95f);
+        for(int gy=0;gy<16;gy++)for(int gx=0;gx<16;gx++)if(form.isPainted(gx,gy)) {
+            float px=fighter.facing>0?startX+gx*cell:startX+(15-gx)*cell;
+            shape.rect(px,startY+gy*cell,cell,cell);
+        }
+    }
+
     private void drawSpecialEffect(Fighter fighter,int character) {
         if(!fighter.isSpecial()) return;
         float cx=fighter.x+Fighter.W/2f,cy=fighter.y+24f,dir=fighter.facing;

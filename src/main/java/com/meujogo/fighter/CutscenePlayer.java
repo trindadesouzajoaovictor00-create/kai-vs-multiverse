@@ -43,6 +43,7 @@ public final class CutscenePlayer {
     private int dialogueFrames;
     private float typewriterAccumulator;
     private int stepIndex;
+    private CutsceneStep activeStep;
     private int stepFrame;
     private float frameAccumulator;
     private float fadeAlpha;
@@ -118,7 +119,8 @@ public final class CutscenePlayer {
             typewriterAccumulator += TYPEWRITER_SPEED / 60f;
             int reveal = (int) typewriterAccumulator;
             if (reveal > visibleCharacters) visibleCharacters = Math.min(dialogue.length(), reveal);
-            if (dialogueFrames >= step.durationFrames) enterNextStep();
+            int readableFrames = (int) Math.ceil(dialogue.length() * 60f / TYPEWRITER_SPEED) + 30;
+            if (dialogueFrames >= Math.max(step.durationFrames, readableFrames)) enterNextStep();
             return;
         }
 
@@ -149,14 +151,14 @@ public final class CutscenePlayer {
     private float actorMoveFromX, actorMoveFromY;
 
     private CutsceneStep currentStep() {
-        if (scene == null || stepIndex < 0 || stepIndex >= scene.getSteps().size()) return null;
-        return scene.getSteps().get(stepIndex);
+        return activeStep;
     }
 
     /** Executa acoes instantaneas ate encontrar uma acao com duracao ou dialogo. */
     private void enterNextStep() {
         while (scene != null && stepIndex < scene.getSteps().size()) {
-            CutsceneStep step = scene.getSteps().get(stepIndex);
+            CutsceneStep step = scene.getSteps().get(stepIndex++);
+            activeStep = step;
             stepFrame = 0;
             switch (step.type) {
                 case BACKGROUND:
@@ -212,8 +214,8 @@ public final class CutscenePlayer {
                 default:
                     break;
             }
-            stepIndex++;
         }
+        activeStep = null;
         completed = true;
     }
 
@@ -280,7 +282,7 @@ public final class CutscenePlayer {
         shape.begin(ShapeRenderer.ShapeType.Filled);
         for (ActorRuntime actor : actors.values()) {
             if (!actor.visible) continue;
-            if (actor.id.equals(glowActor) && glowFrames > 0) {
+            if (actor.definition.id.equals(glowActor) && glowFrames > 0) {
                 shape.setColor(.98f, .66f, .34f, .25f);
                 shape.circle(actor.x + 26f + offsetX, actor.y + actor.definition.drawHeight * .53f,
                     28f + (float) Math.sin(sceneTime * 9f) * 3f);
@@ -400,6 +402,7 @@ public final class CutscenePlayer {
         activeBackground = null;
         activePortrait = null;
         scene = null;
+        activeStep = null;
         completed = false;
     }
 

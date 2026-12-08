@@ -1,3 +1,31 @@
+## Atualizacao de narrativa e cutscenes iniciais — 08/12/2026
+
+A Fase 1 do roteiro foi aprovada. A implementacao inicial da Fase 2 agora apresenta o prologo escolar, a convocacao do torneio e a chegada a Cinzas antes da luta contra Rusty.
+
+- O sistema de cutscenes e orientado a dados: `Cutscene`, `CutsceneActor`, `CutsceneStep` e `CutscenePlayer`.
+- Os atores usam os spritesheets originais dos lutadores. `FighterSprite.frame(row, column)` e `frameForAnimation(row, elapsedSeconds)` fornecem quadros sem depender do estado de combate.
+- Dialogos aparecem letra por letra. ENTER/ESPACO revela a fala e avanca; TAB pula a cena. R nao reinicia a campanha durante uma cutscene.
+- Cada fala permanece pelo menos 240 frames e ganha tempo adicional quando o texto exige mais leitura.
+- A cena pos-vitoria de Rusty e iniciada apenas depois de vencer a luta; a pista dele leva a campanha a Lyra.
+- Sao suportados fundo de arena, atores, flip de direcao, animacao por linha, movimento, espera, tremor, fade e brilho.
+- A primeira imagem gerada de Ayla foi recortada em `ayla.png` com grade 6x8 e retratos separados `portrait_ayla.png` e `portrait_ayla_triste.png`. Os sprites originais existentes nao foram substituidos.
+- A imagem original fornecia cinco poses de caminhada distintas; a sexta celula dessa linha repete a quinta para completar as seis colunas. O pacote de arte de maior resolucao acompanha a entrega.
+
+**Escopo desta fase:** prologo, convocacao, apresentacao de Rusty antes da luta e cena pos-vitoria. Depois de vencer Rusty, ele reconhece a persistencia de Kai, conta que a Ayla de Cinzas lidera o acampamento que ele protege, explica por que mantinha distancia dela e revela a pista da torre no Eixo e da figura com o rosto de Kai. A campanha so avanca para Lyra depois dessa cena. As cutscenes dos demais rivais continuam para fases posteriores, conforme o plano aprovado.
+
+**Validacao:** `gradle clean build` passou no GitHub Actions com Java 25 (run 47960006087, incluindo a cena pos-vitoria de Rusty). Testes visuais e jogaveis dentro do jogo ainda nao foram realizados. A presenca de placeholders para sprites/retratos opcionais ausentes evita falha de carregamento, mas nao substitui os testes visuais no jogo.
+
+---
+
+## Sistema de formas de Ametista (integrado)
+
+O sistema de formas permanece junto da campanha e e desbloqueado ao vencer Kai-Ame. O editor usa grade 16x16, 10 pontos por forma (0,1 por pixel), tres slots, seis presets, distribuicao de atributos e persistencia local em `ametista_forms.json`.
+
+- No menu, C abre o editor depois do desbloqueio.
+- No editor: mouse pinta/apaga; TAB alterna slots; 1-6 carregam presets; Z/X escolhem atributo; +/- ajustam decimos; ENTER salva; ESC sai sem salvar.
+- Na luta: U/I/O selecionam as formas; SHIFT+U/I/O preservam os golpes permanentes copiados; P continua sendo a copia temporaria.
+- Transformacao vulneravel de 12 frames, cooldown de 60 frames e energia roxa que enche ao causar/receber dano.
+
 # Kai vs Multiverse
 
 ## Atualização de implementação — 07/12/2026
@@ -340,3 +368,26 @@ O jogo só deve ser considerado concluído quando:
 Comece pela auditoria técnica do estado atual e pela correção dos bloqueadores. Depois implemente em etapas: (1) estabilidade e arquitetura, (2) fluxo/menu, (3) combate e IA, (4) campanha/adaptação, (5) Kai-Ame, (6) cenários/cutscenes, (7) áudio, testes e distribuição. Atualize os checklists somente após implementar e testar cada item.
 
 **Prompt completo para orientar um agente de desenvolvimento:** consulte também [PROMPT_CLAUDE.md](PROMPT_CLAUDE.md).
+
+## Atualizacao — narrativa completa da campanha
+
+A campanha agora usa o sistema de cutscenes para apresentar e concluir as batalhas dos personagens:
+
+| Personagem | Antes da luta | Depois da vitoria |
+|---|---|---|
+| Kai e Ayla | Prologo escolar e convocacao do torneio | A jornada continua pelas escolhas de Kai |
+| Rusty | Introducao em Cinzas | Respeito entre os dois, acampamento e pista da torre no Eixo |
+| Lyra | A guardia que teme falhar | Primeira derrota e decisao de ouvir a Ayla de Aeloria |
+| Volt | O lutador que tentou substituir a propria identidade por tecnologia | Reconhece o que deixou para tras e decide procurar sua amiga |
+| Xerr | O observador sem uma Ayla em seu universo | Descobre que uma motivacao pode ser escolhida e aprendida |
+| Kai-Ame | A versao que perdeu Ayla e se deixou transformar pela pedra | Abandona a ideia de apagar outros mundos e se alia a Kai |
+| Sombrio2 | Copia de vigilancia criada por Zenith | Revela que Zenith possui os registros dos movimentos de Kai |
+| Zenith | Revelacao de Kai Prime e do plano de fusao | Cena de confronto ideologico antes do epilogo de restauracao |
+
+- As cenas reutilizam os sprites, retratos e arenas ja presentes no projeto; nenhuma spritesheet original foi substituida.
+- As falas mantem a linguagem sem acentos usada no jogo. O sistema continua aceitando ENTER/ESPACO para avancar e TAB para pular.
+- O golpe mais utilizado por Kai continua sendo aprendido apos as vitorias da campanha principal. Sombrio2 e um teste de vigilancia, por isso nao concede golpe permanente.
+- Perder ou empatar em uma batalha oficial continua levando ao final de destruicao. Sombrio2 e a excecao: como nao representa um universo, pode ser enfrentado novamente.
+- Depois da cena de vitoria sobre Zenith, o epilogo feliz existente e exibido normalmente.
+
+**Validacao desta ampliacao:** `gradle clean build` passou no GitHub Actions com Java 25 (run [47960662547](https://github.com/trindadesouzajoaovictor00-create/kai-vs-multiverse/actions/runs/47960662547), commit `45b3757d58bf98343c3c17c023c4d577379ea41b`). A verificacao visual dentro do jogo ainda precisa ser feita; a compilacao automatizada, sozinha, nao confirma o ritmo das cenas ou o posicionamento dos sprites.
