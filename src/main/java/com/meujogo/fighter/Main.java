@@ -174,6 +174,11 @@ public class Main extends ApplicationAdapter {
         } else if ("RUSTY_INTRO".equals(finishedId)) {
             kaiAdaptation.beginMatch();
             startFight();
+        } else if ("RUSTY_AFTER".equals(finishedId)) {
+            idx2++;
+            replaceSprites();
+            wins1 = wins2 = 0;
+            showRivalIntro(idx2);
         } else {
             startFight();
         }
@@ -273,6 +278,11 @@ public class Main extends ApplicationAdapter {
             Gdx.app.getPreferences("KaiVsMultiverse").putString("kai.permanentMoves", kaiAdaptation.serializePermanentMoves()).flush();
         }
         String learnedLine = learnedMoveId == null ? "" : "KAI: Aprendi " + Fighter.getAdaptedMoveName(learnedMoveId) + ".\n";
+        if (idx2 == 1) {
+            String learnedMoveName = learnedMoveId == null ? null : Fighter.getAdaptedMoveName(learnedMoveId);
+            startCutscene(CutsceneLibrary.rustyAfter(learnedMoveName));
+            return;
+        }
         String post = "";
         switch (idx2) {
             case 1: post += "RUSTY: Voce luta como alguem que ainda acredita nas pessoas.\nKAI: Aprendi a transformar sua resistencia em movimento.\nRUSTY: O sinal que abriu o torneio veio de uma torre no Eixo.\nRUSTY: Havia alguem observando... alguem com o seu rosto."; break;
