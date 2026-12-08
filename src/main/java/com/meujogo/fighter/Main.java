@@ -156,7 +156,9 @@ public class Main extends ApplicationAdapter {
     }
 
     private void beginStory() {
-        startCutscene(CutsceneLibrary.prologue());
+        setStory("cut_abertura.png", "arena_eixo.png", "O TORNEIO DOS UNIVERSOS",
+            "NARRADOR: Varios universos foram reunidos para disputar o destino de suas realidades.",
+            Phase.STORY, "OPENING");
     }
 
     private void startCutscene(Cutscene cutscene) {
@@ -185,8 +187,14 @@ public class Main extends ApplicationAdapter {
             case "PRE_RUSTY": showRivalIntro(1); break;
             case "NEXT_RIVAL":
                 idx2++; replaceSprites(); wins1 = wins2 = 0; showRivalIntro(idx2); break;
+            case "OPENING":
+                setStory("cut_prologo.png", "arena_cinzas.png", "O DIA EM QUE KAI PERDEU MAIS UMA",
+                    "KAI: Perdi mais uma vez.\n" +
+                    "AYLA: Ainda assim, voce nao desistiu.\n" +
+                    "KAI: Entao vou tentar de novo.",
+                    Phase.STORY, "PRE_RUSTY"); break;
             case "ALLIANCE":
-                setStory("cut_revelacao.png", "arena_eixo.png", "UMA ALIANCA IMPROVAVEL",
+                setStory("cut_alianca.png", "arena_eixo.png", "UMA ALIANCA IMPROVAVEL",
                     "KAI-AME: Eu perdi. Mas agora entendi: Zenith quer apagar ate nossas escolhas.\n" +
                     "KAI-AME: Minha forma pode mudar. Eu abro caminho; voce termina a luta.\n" +
                     "KAI: Nao confio em voce.\nKAI-AME: Otimo. Assim nenhum de nos precisa fingir.",

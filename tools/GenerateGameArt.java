@@ -43,7 +43,13 @@ public class GenerateGameArt {
     g.setTransform(old);
   }
   static void write(BufferedImage im,String name)throws Exception {
-    File f=new File("src/main/assets/"+name);f.getParentFile().mkdirs();ImageIO.write(im,"png",f);
+    File f=new File("src/main/assets/"+name);
+    f.getParentFile().mkdirs();
+    if(f.exists()) {
+      System.out.println("mantido: "+f.getPath());
+      return;
+    }
+    ImageIO.write(im,"png",f);
     System.out.println("gerado: "+f.getPath());
   }
   static BufferedImage scene(String kind)throws Exception {
