@@ -511,7 +511,7 @@ public class Main extends ApplicationAdapter {
             learned += " " + (slot == 0 ? "U" : slot == 1 ? "I" : "O") + "=" + (moveId == null ? "-" : Fighter.getAdaptedMoveName(moveId));
         }
         font.draw(batch, learned, 10, 146);
-        font.draw(batch, "S+Q: " + Fighter.getAlternateSpecialName(idx1), 10, 134);
+        if(idx1!=0) font.draw(batch, "Q+S: " + Fighter.getAlternateSpecialName(idx1), 10, 134);
         layout.setText(font, "ESPECIAL: NUM 0 / BAIXO+NUM 0: VARIANTE");
         font.draw(batch, "ESPECIAL: NUM 0", WORLD_W - layout.width - 10, 170);
         font.draw(batch, "VITORIAS: " + wins1, 10, 190);
@@ -685,10 +685,59 @@ public class Main extends ApplicationAdapter {
         if(frames<=0) return;
         float alpha=frames/8f;
         float cx=fighter.x+Fighter.W/2f,cy=fighter.y+22f;
-        shape.setColor(1f,.92f,.7f,alpha);
-        shape.circle(cx,cy,4f+(8-frames)*1.8f);
-        shape.setColor(1f,1f,1f,alpha);
-        shape.triangle(cx-5,cy+7,cx+1,cy+17,cx+6,cy+5);
+        float radius=4f+(8-frames)*1.8f;
+        Fighter.EffectType effect=fighter.getLastHitEffect();
+        switch(effect) {
+            case PIPE_SWING:
+                shape.setColor(.96f,.66f,.30f,alpha); shape.circle(cx,cy,radius+2f);
+                shape.setColor(.42f,.27f,.16f,alpha); shape.rect(cx-7,cy-2,14,4);
+                break;
+            case DUST_BURST:
+                shape.setColor(.78f,.59f,.38f,alpha);
+                shape.circle(cx-5,cy-3,radius); shape.circle(cx+5,cy+1,radius*.8f);
+                shape.circle(cx,cy+7,radius*.6f); break;
+            case LIGHT_SLASH:
+            case SOLAR_RIFT:
+            case AMETHYST_BLADE:
+                shape.setColor(effect==Fighter.EffectType.AMETHYST_BLADE?.78f:1f,
+                    effect==Fighter.EffectType.AMETHYST_BLADE?.45f:.9f,1f,alpha);
+                shape.triangle(cx-2,cy+radius+4,cx+radius+6,cy+1,cx+3,cy-radius-4);
+                shape.setColor(1f,1f,1f,alpha); shape.rect(cx-1,cy-1,12,2);
+                break;
+            case ARCANE_STEP:
+                shape.setColor(.38f,.85f,1f,alpha);
+                shape.circle(cx,cy,radius+3); shape.circle(cx,cy,Math.max(1,radius-2)); break;
+            case LIGHTNING_COMBO:
+            case EMP_PULSE:
+                shape.setColor(.34f,.9f,1f,alpha);
+                shape.circle(cx,cy,radius+4); shape.circle(cx,cy,Math.max(1,radius-1));
+                shape.triangle(cx-3,cy+radius+5,cx+5,cy+2,cx+1,cy-4); break;
+            case GRAVITY_PULL:
+            case STAR_TENTACLE:
+                shape.setColor(.69f,.42f,.97f,alpha);
+                shape.circle(cx,cy,radius+4);
+                shape.triangle(cx-6,cy+7,cx+1,cy+radius+6,cx+7,cy+5); break;
+            case CRYSTAL_SHARDS:
+                shape.setColor(.77f,.61f,1f,alpha);
+                for(int i=0;i<4;i++) {
+                    float x=cx-9+i*6;
+                    shape.triangle(x,cy+radius+4,x+3,cy-5,x+6,cy+radius+2);
+                }
+                break;
+            case SINGULARITY:
+            case CONVERGENCE_WAVE:
+                shape.setColor(1f,.79f,.34f,alpha);
+                shape.circle(cx,cy,radius+5); shape.circle(cx,cy,Math.max(1,radius-2));
+                shape.triangle(cx-7,cy+5,cx,cy+radius+7,cx+7,cy+5); break;
+            case SHADOW_TIDE:
+                shape.setColor(.78f,.18f,.42f,alpha);
+                shape.circle(cx,cy,radius+3); shape.rect(cx-8,cy-2,16,4); break;
+            default:
+                shape.setColor(1f,.92f,.7f,alpha);
+                shape.circle(cx,cy,radius);
+                shape.setColor(1f,1f,1f,alpha);
+                shape.triangle(cx-5,cy+7,cx+1,cy+17,cx+6,cy+5);
+        }
     }
 
     private void drawHealthBar(float anchorX, int health, boolean rightSide) {
