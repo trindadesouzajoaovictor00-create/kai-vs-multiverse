@@ -16,7 +16,16 @@ A Fase 1 do roteiro foi aprovada. A implementacao inicial da Fase 2 agora aprese
 
 ---
 
-# Kai vs Multiverse
+## Sistema de formas de Ametista (integrado)
+
+O sistema de formas permanece junto da campanha e e desbloqueado ao vencer Kai-Ame. O editor usa grade 16x16, 10 pontos por forma (0,1 por pixel), tres slots, seis presets, distribuicao de atributos e persistencia local em `ametista_forms.json`.
+
+- No menu, C abre o editor depois do desbloqueio.
+- No editor: mouse pinta/apaga; TAB alterna slots; 1-6 carregam presets; Z/X escolhem atributo; +/- ajustam decimos; ENTER salva; ESC sai sem salvar.
+- Na luta: U/I/O selecionam as formas; SHIFT+U/I/O preservam os golpes permanentes copiados; P continua sendo a copia temporaria.
+- Transformacao vulneravel de 12 frames, cooldown de 60 frames e energia roxa que enche ao causar/receber dano.
+
+ Kai vs Multiverse
 
 ## Atualização de implementação — 07/12/2026
 
