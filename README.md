@@ -25,7 +25,7 @@ O sistema de formas permanece junto da campanha e e desbloqueado ao vencer Kai-A
 - Na luta: U/I/O selecionam as formas; SHIFT+U/I/O preservam os golpes permanentes copiados; P continua sendo a copia temporaria.
 - Transformacao vulneravel de 12 frames, cooldown de 60 frames e energia roxa que enche ao causar/receber dano.
 
- Kai vs Multiverse
+# Kai vs Multiverse
 
 ## Atualização de implementação — 07/12/2026
 
