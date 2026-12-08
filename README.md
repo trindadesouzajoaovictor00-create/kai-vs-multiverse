@@ -7,7 +7,7 @@ O sistema de habilidades foi ampliado sem substituir os sprites originais dos lu
 - Os cinco rivais da campanha têm dois especiais distintos: Rusty, Lyra, Volt, Xerr e Kai-Ame. Zenith também recebeu duas habilidades para a luta final.
 - Cada habilidade tem startup, frames ativos, recuperação, dano, alcance, altura/offset da hitbox, custo de energia, hitstun, recuo e efeito próprio.
 - Volt e Kai-Ame possuem especiais multi-hit; Zenith tem uma habilidade final de quatro impactos. O dano descrito para golpes multi-hit é por impacto.
-- Os efeitos usam formas dedicadas em ShapeRenderer e uma folha de 12 sequências pixel-art de seis quadros, gerada em memória por MoveEffectSprite. Nenhuma spritesheet original de personagem foi sobrescrita.
+- Os efeitos usam formas dedicadas em ShapeRenderer e uma folha de 14 sequências pixel-art de seis quadros, gerada em memória por MoveEffectSprite. Nenhuma spritesheet original de personagem foi sobrescrita. As sequências também cobrem os especiais originais de Kai e Sombrio2.
 - A IA decide entre o especial principal e o alternativo conforme a distância e o estado do oponente, calcula o alcance efetivo (incluindo avanço quando existe) e respeita energia, cooldown e janela de ataque.
 - O jogador 1 usa o especial original com **Q** e a variante com **Q + S**. O jogador 2 usa **Num 0** e a variante com **Num 0 + ↓**. A adaptação de Kai continua em **P** (temporário) e **U/I/O** (permanentes); ambas as variantes copiáveis são identificadas e salvas separadamente.
 - Defesa e o sistema de hitbox/hurtbox continuam integrados. Multi-hit só registra impactos nas janelas definidas; o alvo recebe o hitstun/recuo do golpe e um efeito de impacto específico.
