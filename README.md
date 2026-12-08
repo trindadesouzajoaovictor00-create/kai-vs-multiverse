@@ -1,17 +1,37 @@
 # Kai vs Multiverse
 
-## Atualização de implementação — 06/12/2026
+## Atualização de implementação — 07/12/2026
 
-Foi adicionada uma primeira camada funcional de habilidades especiais no combate:
-- Cada personagem recebe um perfil de especial com nome, dano, alcance, área vertical e tempo próprios.
-- A barra de energia começa parcialmente carregada, recupera lentamente e é consumida ao usar o especial.
-- O jogador 1 ativa com **Q**; o jogador 2 com **Num 0**; a CPU também pode usar especiais.
-- A HUD mostra energia e o nome do especial; há um efeito visual de ativação.
-- As arenas procedurais foram redesenhadas com mais camadas e elementos ambientais. O Eixo agora tem o anel cósmico, fragmentos de realidades e plataformas; Terras Sombrias tem lua vermelha, espigões e névoa.
-- A tela inicial e a apresentação das cenas foram redesenhadas com composição cinematográfica. Quando os PNGs de cutscene existem em assets, o jogo os utiliza; caso contrário, apresenta o cenário procedural.
-- A campanha agora termina após a vitória sobre Zenith. Sombrio2 permanece no elenco técnico, sem ser uma luta extra depois do chefe final.
+O sistema de habilidades foi ampliado sem substituir os sprites originais dos lutadores nem remover os controles existentes.
 
-**Validação pendente:** estas alterações foram gravadas no código, mas ainda precisam de gradle clean build e teste jogável no Codespace. Os especiais ainda são uma primeira implementação: não possuem animações exclusivas desenhadas por personagem, áudio, projéteis independentes ou balanceamento validado. As imagens de cutscene que não estiverem versionadas em src/main/assets não aparecerão em outra máquina.
+- Os cinco rivais da campanha têm dois especiais distintos: Rusty, Lyra, Volt, Xerr e Kai-Ame. Zenith também recebeu duas habilidades para a luta final.
+- Cada habilidade tem startup, frames ativos, recuperação, dano, alcance, altura/offset da hitbox, custo de energia, hitstun, recuo e efeito próprio.
+- Volt e Kai-Ame possuem especiais multi-hit; Zenith tem uma habilidade final de quatro impactos. O dano descrito para golpes multi-hit é por impacto.
+- Os efeitos usam formas dedicadas em ShapeRenderer e uma folha de 14 sequências pixel-art de seis quadros, gerada em memória por MoveEffectSprite. Nenhuma spritesheet original de personagem foi sobrescrita. As sequências também cobrem os especiais originais de Kai e Sombrio2.
+- A IA decide entre o especial principal e o alternativo conforme a distância e o estado do oponente, calcula o alcance efetivo (incluindo avanço quando existe) e respeita energia, cooldown e janela de ataque.
+- O jogador 1 usa o especial original com **Q** e a variante com **Q + S**. O jogador 2 usa **Num 0** e a variante com **Num 0 + ↓**. A adaptação de Kai continua em **P** (temporário) e **U/I/O** (permanentes); ambas as variantes copiáveis são identificadas e salvas separadamente.
+- Defesa e o sistema de hitbox/hurtbox continuam integrados. Multi-hit só registra impactos nas janelas definidas; o alvo recebe o hitstun/recuo do golpe e um efeito de impacto específico.
+
+### Catálogo e balanceamento inicial
+
+| Lutador | Habilidade | Startup / ativa / recuperação | Dano | Alcance | Energia |
+|---|---|---:|---:|---:|---:|
+| Rusty | Cano Quebrado | 8 / 5 / 22 | 15 | 48 | 32 |
+| Rusty | Poeira nos Olhos | 10 / 5 / 26 | 5 | 72 | 24 |
+| Lyra | Corte de Luz | 9 / 7 / 25 | 13 | 76 | 34 |
+| Lyra | Passo Arcano | 4 / 4 / 20 | 9 | 42 + avanço de 30 | 27 |
+| Volt | Sequência Relâmpago | 4 / 9 / 28 | 4 × 3 | 42 | 34 |
+| Volt | Pulso EMP | 10 / 4 / 27 | 6 | 78 | 31 |
+| Xerr | Gravidade Zero | 12 / 9 / 30 | 16 | 92 | 38 |
+| Xerr | Tentáculo Estelar | 10 / 6 / 25 | 9 | 102 | 33 |
+| Kai-Ame | Lâmina Roxa | 7 / 8 / 24 | 13 | 58 | 33 |
+| Kai-Ame | Estilhaço | 11 / 9 / 29 | 4 × 3 | 70 | 34 |
+| Zenith | Juízo do Eixo | 14 / 10 / 36 | 22 | 110 | 42 |
+| Zenith | Convergência Absoluta | 10 / 12 / 34 | 5 × 4 | 96 | 40 |
+
+O soco básico continua causando 8 de dano e o chute 14. Os valores são o primeiro passe de balanceamento no código, ainda sujeitos a teste jogável. O especial base foi preservado como a primeira opção; a nova habilidade é a variante.
+
+**Validação ainda pendente:** o código precisa passar por `gradle clean build` e por testes jogáveis de cada especial, defesa, multi-hit, adaptação e versus. A execução local ainda não foi confirmada nesta etapa. As cenas que dependem de PNGs ausentes continuam usando o fallback procedural.
 
 ---
 
@@ -267,7 +287,8 @@ As formas precisam afetar de verdade o combate e a apresentação visual. Não i
 | H | Defender | Num 3 | Defender |
 | J | Soco | Num 1 | Soco |
 | K | Chute | Num 2 | Chute |
-| Q | Poder especial (gasta energia) | Num 0 | Poder especial (gasta energia) |
+| Q | Especial principal | Num 0 | Especial principal |
+| Q + S | Especial alternativo | Num 0 + ↓ | Especial alternativo |
 | R | Reiniciar partida | — | — |
 | F1 | Mostrar/ocultar hitboxes | — | — |
 | F2 | Trocar personagem do P2 | F3 | Trocar personagem do P1 |
@@ -288,7 +309,7 @@ gradle clean build
 gradle run
 ```
 
-O `build.gradle` atualmente configura Java 17 e libGDX 1.13.1. Não altere a versão de Java apenas para eliminar um problema local; primeiro identifique a versão realmente disponível e a compatibilidade do ambiente.
+O `build.gradle` encontrado nesta branch configura a toolchain Java 25 e libGDX 1.13.1, embora a especificação inicial do projeto cite Java 17. Essa divergência deve ser resolvida deliberadamente antes de publicar uma versão de distribuição; não altere a toolchain apenas para contornar falha de ambiente.
 
 ### GitHub Codespaces (ambiente sem monitor)
 

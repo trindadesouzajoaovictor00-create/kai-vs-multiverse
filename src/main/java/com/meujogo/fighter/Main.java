@@ -53,6 +53,9 @@ public class Main extends ApplicationAdapter {
     private boolean p1Punch, p1Kick, p1Jump, p2Punch, p2Kick, p2Jump;
     private final Fighter.Input in1 = new Fighter.Input();
     private final Fighter.Input in2 = new Fighter.Input();
+    private final KaiAdaptation kaiAdaptation = new KaiAdaptation();
+    private String pendingAdaptedMoveId;
+    private MoveEffectSprite moveEffects;
 
     @Override
     public void create() {
@@ -64,6 +67,8 @@ public class Main extends ApplicationAdapter {
         font.getData().setScale(0.65f);
         font.getRegion().getTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
+        kaiAdaptation.loadPermanentMoves(Gdx.app.getPreferences("KaiVsMultiverse").getString("kai.permanentMoves", ""));
+        moveEffects = new MoveEffectSprite();
         titleTexture = loadTexture("title.png");
         spr1 = new FighterSprite(ROSTER[idx1] + ".png");
         spr2 = new FighterSprite(ROSTER[idx2] + ".png");
@@ -167,7 +172,7 @@ public class Main extends ApplicationAdapter {
                     "KAI: Nao confio em voce.\nKAI-AME: Otimo. Assim nenhum de nos precisa fingir.",
                     Phase.STORY, "REVEAL_ZENITH"); break;
             case "REVEAL_ZENITH":
-                idx2 = 6; replaceSprites(); wins1 = wins2 = 0;
+                idx2 = 6; replaceSprites(); wins1 = wins2 = 0; kaiAdaptation.beginMatch();
                 setStory("cut_revelacao.png", "arena_eixo.png", "O ROSTO POR TRAS DO TORNEIO",
                     "ZENITH: Sou Kai Prime, a sua versao perfeita. Adaptei todos os poderes e nunca perdi.\n" +
                     "KAI: Entao voce e quem organizou o torneio.\n" +
@@ -193,6 +198,7 @@ public class Main extends ApplicationAdapter {
     }
 
     private void showRivalIntro(int rival) {
+        kaiAdaptation.beginMatch();
         String text;
         switch (rival) {
             case 1:
@@ -241,14 +247,20 @@ public class Main extends ApplicationAdapter {
             return;
         }
         if (idx2 == 6) { finishStoryWithAction("GOOD_ENDING"); return; }
-        String post;
-        switch (idx2) {
-            case 1: post = "RUSTY: Voce luta como alguem que ainda acredita nas pessoas.\nKAI: Aprendi a transformar sua resistencia em movimento.\nRUSTY: O sinal que abriu o torneio veio de uma torre no Eixo.\nRUSTY: Havia alguem observando... alguem com o seu rosto."; break;
-            case 2: post = "LYRA: Sua adaptacao encontrou um caminho atraves da minha luz.\nKAI: Aprendi que poder tambem pode proteger.\nLYRA: A voz que anuncia as lutas vem de um lugar chamado Eixo.\nLYRA: Ela sabe o resultado antes mesmo do combate."; break;
-            case 3: post = "VOLT: Voce conseguiu acompanhar meus movimentos. Irritantemente bom.\nKAI: Aprendi a ler o ritmo antes de supera-lo.\nVOLT: A transmissao do torneio conhece todos os seus movimentos.\nVOLT: Parece programada por alguem que conhece voce."; break;
-            case 4: post = "XERR: Voce encontrou equilibrio no vazio.\nKAI: Aprendi que ate o nada deixa rastros.\nXERR: A figura por tras do torneio luta como voce, mas nunca erra.\nXERR: Ela espera no Eixo."; break;
-            default: post = "KAI-AME: Voce aprendeu a mudar sem abandonar quem e.\nKAI: Adaptacao nao e copiar uma forma. E escolher o que fazer com ela.\nKAI-AME: O organizador e uma versao sua. Ele espera no Eixo.\nKAI-AME: Eu vou com voce. Nao deixaremos outro universo cair."; break;
+        String learnedMoveId = kaiAdaptation.learnMostUsedMove();
+        if (learnedMoveId != null) {
+            Gdx.app.getPreferences("KaiVsMultiverse").putString("kai.permanentMoves", kaiAdaptation.serializePermanentMoves()).flush();
         }
+        String learnedLine = learnedMoveId == null ? "" : "KAI: Aprendi " + Fighter.getAdaptedMoveName(learnedMoveId) + ".\n";
+        String post = "";
+        switch (idx2) {
+            case 1: post += "RUSTY: Voce luta como alguem que ainda acredita nas pessoas.\nKAI: Aprendi a transformar sua resistencia em movimento.\nRUSTY: O sinal que abriu o torneio veio de uma torre no Eixo.\nRUSTY: Havia alguem observando... alguem com o seu rosto."; break;
+            case 2: post += "LYRA: Sua adaptacao encontrou um caminho atraves da minha luz.\nKAI: Aprendi que poder tambem pode proteger.\nLYRA: A voz que anuncia as lutas vem de um lugar chamado Eixo.\nLYRA: Ela sabe o resultado antes mesmo do combate."; break;
+            case 3: post += "VOLT: Voce conseguiu acompanhar meus movimentos. Irritantemente bom.\nKAI: Aprendi a ler o ritmo antes de supera-lo.\nVOLT: A transmissao do torneio conhece todos os seus movimentos.\nVOLT: Parece programada por alguem que conhece voce."; break;
+            case 4: post += "XERR: Voce encontrou equilibrio no vazio.\nKAI: Aprendi que ate o nada deixa rastros.\nXERR: A figura por tras do torneio luta como voce, mas nunca erra.\nXERR: Ela espera no Eixo."; break;
+            default: post += "KAI-AME: Voce aprendeu a mudar sem abandonar quem e.\nKAI: Adaptacao nao e copiar uma forma. E escolher o que fazer com ela.\nKAI-AME: O organizador e uma versao sua. Ele espera no Eixo.\nKAI-AME: Eu vou com voce. Nao deixaremos outro universo cair."; break;
+        }
+        post = learnedLine + post;
         setStory(null, arenaFile(idx2), "DEPOIS DA BATALHA: " + sceneName(idx2),
             post, Phase.STORY, idx2 == 5 ? "ALLIANCE" : "NEXT_RIVAL");
     }
@@ -365,6 +377,12 @@ public class Main extends ApplicationAdapter {
                 spr1.dispose(); spr1 = new FighterSprite(ROSTER[idx1] + ".png");
             }
             if (Gdx.input.isKeyJustPressed(Keys.F4)) cpuMode = !cpuMode;
+            if (phase == Phase.FIGHT && idx1 == 0) {
+                if (Gdx.input.isKeyJustPressed(Keys.P)) pendingAdaptedMoveId = kaiAdaptation.getTemporaryMoveId();
+                if (Gdx.input.isKeyJustPressed(Keys.U)) pendingAdaptedMoveId = kaiAdaptation.getPermanentMoveId(0);
+                if (Gdx.input.isKeyJustPressed(Keys.I)) pendingAdaptedMoveId = kaiAdaptation.getPermanentMoveId(1);
+                if (Gdx.input.isKeyJustPressed(Keys.O)) pendingAdaptedMoveId = kaiAdaptation.getPermanentMoveId(2);
+            }
         }
 
         float delta = Math.min(Gdx.graphics.getDeltaTime(), 0.1f);
@@ -394,6 +412,9 @@ public class Main extends ApplicationAdapter {
         in1.block = Gdx.input.isKeyPressed(Keys.H);
         in1.jump = p1Jump; in1.punch = p1Punch; in1.kick = p1Kick;
         in1.special = Gdx.input.isKeyPressed(Keys.Q);
+        in1.alternateSpecial = in1.special && Gdx.input.isKeyPressed(Keys.S);
+        in1.adaptedMoveId = idx1 == 0 ? pendingAdaptedMoveId : null;
+        pendingAdaptedMoveId = null;
 
         if (cpuMode) {
             float distance = Math.abs(p1.x - p2.x);
@@ -401,7 +422,8 @@ public class Main extends ApplicationAdapter {
             in2.crouch = false;
             in2.block = distance < 58 && p1.state == Fighter.State.ATTACK && timer % 3 == 0;
             in2.jump = timer % 257 == 0 && distance > 45;
-            in2.special = distance < 82 && timer % 211 == 0;
+            in2.alternateSpecial = p2.shouldUseAlternateSpecial(distance,p1.state);
+            in2.special = distance < p2.getSpecialMaxReach(in2.alternateSpecial) && timer % 211 == 0;
             in2.punch = distance < 42 && timer % 48 == 0;
             in2.kick = distance < 48 && timer % 83 == 0;
         } else {
@@ -410,10 +432,14 @@ public class Main extends ApplicationAdapter {
             in2.block = Gdx.input.isKeyPressed(Keys.NUM_3);
             in2.jump = p2Jump; in2.punch = p2Punch; in2.kick = p2Kick;
             in2.special = Gdx.input.isKeyPressed(Keys.NUM_0);
+            in2.alternateSpecial = in2.special && Gdx.input.isKeyPressed(Keys.DOWN);
         }
 
         p1.update(in1, p2.x);
+        String usedAdaptedMove = p1.consumeStartedAdaptedMoveId();
+        if (usedAdaptedMove != null) kaiAdaptation.recordUse(usedAdaptedMove);
         p2.update(in2, p1.x);
+        kaiAdaptation.update();
         checkHit(p1, p2);
         checkHit(p2, p1);
         timer--;
@@ -423,10 +449,15 @@ public class Main extends ApplicationAdapter {
 
     private void checkHit(Fighter attacker, Fighter target) {
         Rectangle hit = attacker.getHitbox();
-        if (hit == null || attacker.hitConnected) return;
+        if (hit == null || !attacker.canConnectHit()) return;
         if (hit.overlaps(target.getHurtbox())) {
-            attacker.hitConnected = true;
-            target.takeHit(attacker.getDamage(), attacker.facing);
+            attacker.registerHit();
+            target.takeHit(attacker.getDamage(), attacker.getImpactDirection(),
+                attacker.getCurrentHitstun(), attacker.getCurrentKnockback(), attacker.getCurrentEffect());
+            if (target == p1 && idx1 == 0) {
+                String copiedMoveId = attacker.getCopyableMoveId();
+                if (copiedMoveId != null) kaiAdaptation.registerTemporaryMove(copiedMoveId, Fighter.getAdaptedMoveName(copiedMoveId));
+            }
         }
     }
 
@@ -448,10 +479,20 @@ public class Main extends ApplicationAdapter {
         drawEnergyBar(WORLD_W - 10, p2.getEnergy(), true);
         drawSpecialEffect(p1, idx1);
         drawSpecialEffect(p2, idx2);
+        drawHitEffect(p1);
+        drawHitEffect(p2);
+        if (kaiAdaptation.isCopyFlashActive()) {
+            shape.setColor(1f, .78f, .16f, .82f);
+            shape.circle(p1.x + Fighter.W / 2f, p1.y + 24f, 19f);
+        }
         shape.end();
 
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
+        if (moveEffects != null) {
+            moveEffects.draw(batch,p1);
+            moveEffects.draw(batch,p2);
+        }
         drawSprite(p1, spr1);
         drawSprite(p2, spr2);
         centered("KAI", 204);
@@ -460,6 +501,17 @@ public class Main extends ApplicationAdapter {
         centered(String.valueOf(Math.max(0, (timer + 59) / 60)), 184);
         centered(cpuMode ? "MODO HISTORIA  |  F4: 2 JOGADORES" : "2 JOGADORES  |  F4: CPU", 8);
         font.draw(batch, "Q: " + p1.getSpecialName(), 10, 170);
+        if (kaiAdaptation.hasTemporaryMove()) {
+            int seconds = (kaiAdaptation.getTemporaryFrames() + 59) / 60;
+            font.draw(batch, "P: " + kaiAdaptation.getTemporaryMoveName() + "  " + seconds + "s", 10, 158);
+        } else font.draw(batch, "P: COPIAR GOLPE", 10, 158);
+        String learned = "U/I/O:";
+        for (int slot = 0; slot < 3; slot++) {
+            String moveId = kaiAdaptation.getPermanentMoveId(slot);
+            learned += " " + (slot == 0 ? "U" : slot == 1 ? "I" : "O") + "=" + (moveId == null ? "-" : Fighter.getAdaptedMoveName(moveId));
+        }
+        font.draw(batch, learned, 10, 146);
+        if(idx1!=0) font.draw(batch, "Q+S: " + Fighter.getAlternateSpecialName(idx1), 10, 134);
         layout.setText(font, "ESPECIAL: NUM 0");
         font.draw(batch, "ESPECIAL: NUM 0", WORLD_W - layout.width - 10, 170);
         font.draw(batch, "VITORIAS: " + wins1, 10, 190);
@@ -565,13 +617,148 @@ public class Main extends ApplicationAdapter {
     }
     private void drawSpecialEffect(Fighter fighter,int character) {
         if(!fighter.isSpecial()) return;
-        float cx=fighter.x+Fighter.W/2,cy=fighter.y+24;
-        float pulse=5+(float)Math.sin(sceneTime*28)*3;
-        float[][] colors={{1,.72f,.18f},{.65f,.38f,.16f},{.95f,.9f,.48f},{.18f,.8f,1},{.62f,.28f,.95f},{.8f,.25f,1},{1,.78f,.3f},{.65f,.08f,.28f}};
+        float cx=fighter.x+Fighter.W/2f,cy=fighter.y+24f,dir=fighter.facing;
+        float pulse=5+(float)Math.sin(sceneTime*28f)*3f;
+        float[][] colors={{1f,.72f,.18f},{.65f,.38f,.16f},{.95f,.9f,.48f},{.18f,.8f,1f},{.62f,.28f,.95f},{.8f,.25f,1f},{1f,.78f,.3f},{.65f,.08f,.28f}};
         float[] col=colors[Math.max(0,Math.min(7,character))];
-        shape.setColor(col[0],col[1],col[2],.8f);shape.circle(cx,cy,13+pulse);
-        shape.setColor(1,1,1,.9f);float dir=fighter.facing;shape.rect(dir>0?cx+12:cx-(25+pulse),cy-2,25+pulse,4);
-        for(int i=0;i<5;i++){float px=cx+dir*(18+i*7),py=cy+(float)Math.sin(sceneTime*18+i*2)*(8+i);shape.rect(px,py,3,3);}
+        shape.setColor(col[0],col[1],col[2],.82f);
+        switch(fighter.getCurrentEffect()) {
+            case SOLAR_RIFT:
+                shape.circle(cx+dir*24,cy+2,15+pulse*.35f);
+                shape.circle(cx+dir*24,cy+2,7+pulse*.2f);
+                for(int i=0;i<4;i++) {
+                    float rayY=cy-12+i*8;
+                    shape.triangle(cx+dir*35,rayY+3,cx+dir*(47+pulse*.3f),rayY,cx+dir*35,rayY-3);
+                }
+                break;
+            case PIPE_SWING:
+                shape.triangle(cx+dir*7,cy+16,cx+dir*(31+pulse),cy+3,cx+dir*24,cy-14);
+                shape.rect(dir>0?cx+19:cx-38,cy+1,19,3);
+                shape.circle(cx+dir*26,cy+3,3);
+                break;
+            case LIGHT_SLASH:
+                shape.triangle(cx+dir*8,cy+18,cx+dir*(35+pulse),cy+3,cx+dir*21,cy-12);
+                shape.rect(dir>0?cx+24:cx-43,cy+2,19,2);
+                shape.circle(cx+dir*34,cy+5,2);
+                break;
+            case AMETHYST_BLADE:
+                shape.triangle(cx+dir*9,cy+17,cx+dir*(32+pulse),cy+9,cx+dir*19,cy-15);
+                shape.triangle(cx+dir*16,cy+12,cx+dir*24,cy+7,cx+dir*18,cy+1);
+                break;
+            case DUST_BURST:
+                shape.circle(cx+dir*25,cy+4,7+pulse);
+                shape.circle(cx+dir*38,cy-3,5+pulse*.45f);
+                shape.circle(cx+dir*19,cy-8,4+pulse*.4f);
+                break;
+            case ARCANE_STEP:
+                shape.circle(cx,cy-13,8+pulse);
+                shape.circle(cx+dir*24,cy-5,5+pulse*.4f);
+                shape.triangle(cx+dir*12,cy-13,cx+dir*34,cy-8,cx+dir*25,cy+4);
+                break;
+            case LIGHTNING_COMBO:
+                for(int i=0;i<3;i++) {
+                    float ox=dir*(15+i*9);
+                    shape.triangle(cx+ox,cy+12-i*5,cx+ox+dir*9,cy+1-i*5,cx+ox+dir*4,cy-8-i*5);
+                }
+                break;
+            case EMP_PULSE:
+                shape.circle(cx+dir*22,cy,17+pulse);
+                shape.circle(cx+dir*22,cy,9+pulse*.35f);
+                break;
+            case GRAVITY_PULL:
+                shape.circle(cx+dir*38,cy+4,18+pulse);
+                shape.circle(cx+dir*38,cy+4,7+pulse*.35f);
+                break;
+            case STAR_TENTACLE:
+                for(int i=0;i<5;i++) shape.rect(dir>0?cx+16+i*7:cx-23-i*7,cy+((i%2)*5)-2,7,3);
+                shape.triangle(cx+dir*47,cy+2,cx+dir*58,cy+8,cx+dir*52,cy-7);
+                break;
+            case CRYSTAL_SHARDS:
+                for(int i=0;i<4;i++) {
+                    float ox=dir*(18+i*9),oy=(i%2==0?1:-1)*(5+i*3);
+                    shape.triangle(cx+ox,cy+oy+7,cx+ox+dir*5,cy+oy-5,cx+ox+dir*9,cy+oy+7);
+                }
+                break;
+            case SHADOW_TIDE:
+                shape.circle(cx+dir*28,cy+3,17+pulse);
+                shape.circle(cx+dir*42,cy-5,9+pulse*.45f);
+                shape.triangle(cx+dir*15,cy+7,cx+dir*54,cy+2,cx+dir*16,cy-8);
+                break;
+            case SINGULARITY:
+                shape.circle(cx+dir*38,cy+3,20+pulse);
+                shape.circle(cx+dir*38,cy+3,11+pulse*.35f);
+                break;
+            case CONVERGENCE_WAVE:
+                shape.triangle(cx+dir*8,cy+18,cx+dir*61,cy+4,cx+dir*8,cy-12);
+                shape.triangle(cx+dir*20,cy+10,cx+dir*54,cy+4,cx+dir*20,cy-4);
+                break;
+            default:
+                shape.circle(cx,cy,13+pulse);
+                shape.rect(dir>0?cx+12:cx-(25+pulse),cy-2,25+pulse,4);
+                break;
+        }
+        shape.setColor(1f,1f,1f,.9f);
+        shape.circle(cx+dir*(18+pulse),cy+7,2.2f);
+    }
+
+    private void drawHitEffect(Fighter fighter) {
+        int frames=fighter.getHitEffectFrames();
+        if(frames<=0) return;
+        float alpha=frames/8f;
+        float cx=fighter.x+Fighter.W/2f,cy=fighter.y+22f;
+        float radius=4f+(8-frames)*1.8f;
+        Fighter.EffectType effect=fighter.getLastHitEffect();
+        switch(effect) {
+            case PIPE_SWING:
+                shape.setColor(.96f,.66f,.30f,alpha); shape.circle(cx,cy,radius+2f);
+                shape.setColor(.42f,.27f,.16f,alpha); shape.rect(cx-7,cy-2,14,4);
+                break;
+            case DUST_BURST:
+                shape.setColor(.78f,.59f,.38f,alpha);
+                shape.circle(cx-5,cy-3,radius); shape.circle(cx+5,cy+1,radius*.8f);
+                shape.circle(cx,cy+7,radius*.6f); break;
+            case LIGHT_SLASH:
+            case SOLAR_RIFT:
+            case AMETHYST_BLADE:
+                shape.setColor(effect==Fighter.EffectType.AMETHYST_BLADE?.78f:1f,
+                    effect==Fighter.EffectType.AMETHYST_BLADE?.45f:.9f,1f,alpha);
+                shape.triangle(cx-2,cy+radius+4,cx+radius+6,cy+1,cx+3,cy-radius-4);
+                shape.setColor(1f,1f,1f,alpha); shape.rect(cx-1,cy-1,12,2);
+                break;
+            case ARCANE_STEP:
+                shape.setColor(.38f,.85f,1f,alpha);
+                shape.circle(cx,cy,radius+3); shape.circle(cx,cy,Math.max(1,radius-2)); break;
+            case LIGHTNING_COMBO:
+            case EMP_PULSE:
+                shape.setColor(.34f,.9f,1f,alpha);
+                shape.circle(cx,cy,radius+4); shape.circle(cx,cy,Math.max(1,radius-1));
+                shape.triangle(cx-3,cy+radius+5,cx+5,cy+2,cx+1,cy-4); break;
+            case GRAVITY_PULL:
+            case STAR_TENTACLE:
+                shape.setColor(.69f,.42f,.97f,alpha);
+                shape.circle(cx,cy,radius+4);
+                shape.triangle(cx-6,cy+7,cx+1,cy+radius+6,cx+7,cy+5); break;
+            case CRYSTAL_SHARDS:
+                shape.setColor(.77f,.61f,1f,alpha);
+                for(int i=0;i<4;i++) {
+                    float x=cx-9+i*6;
+                    shape.triangle(x,cy+radius+4,x+3,cy-5,x+6,cy+radius+2);
+                }
+                break;
+            case SINGULARITY:
+            case CONVERGENCE_WAVE:
+                shape.setColor(1f,.79f,.34f,alpha);
+                shape.circle(cx,cy,radius+5); shape.circle(cx,cy,Math.max(1,radius-2));
+                shape.triangle(cx-7,cy+5,cx,cy+radius+7,cx+7,cy+5); break;
+            case SHADOW_TIDE:
+                shape.setColor(.78f,.18f,.42f,alpha);
+                shape.circle(cx,cy,radius+3); shape.rect(cx-8,cy-2,16,4); break;
+            default:
+                shape.setColor(1f,.92f,.7f,alpha);
+                shape.circle(cx,cy,radius);
+                shape.setColor(1f,1f,1f,alpha);
+                shape.triangle(cx-5,cy+7,cx+1,cy+17,cx+6,cy+5);
+        }
     }
 
     private void drawHealthBar(float anchorX, int health, boolean rightSide) {
@@ -608,5 +795,6 @@ public class Main extends ApplicationAdapter {
         if (storyTexture != null) storyTexture.dispose();
         if (storyBackground != null) storyBackground.dispose();
         if (portraitTexture != null) portraitTexture.dispose();
+        if (moveEffects != null) moveEffects.dispose();
     }
 }
