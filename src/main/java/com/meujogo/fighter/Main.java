@@ -53,6 +53,8 @@ public class Main extends ApplicationAdapter {
     private boolean p1Punch, p1Kick, p1Jump, p2Punch, p2Kick, p2Jump;
     private final Fighter.Input in1 = new Fighter.Input();
     private final Fighter.Input in2 = new Fighter.Input();
+    private final KaiAdaptation kaiAdaptation = new KaiAdaptation();
+    private String pendingAdaptedMoveId;
 
     @Override
     public void create() {
@@ -64,6 +66,7 @@ public class Main extends ApplicationAdapter {
         font.getData().setScale(0.65f);
         font.getRegion().getTexture().setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
 
+        kaiAdaptation.loadPermanentMoves(Gdx.app.getPreferences("KaiVsMultiverse").getString("kai.permanentMoves", ""));
         titleTexture = loadTexture("title.png");
         spr1 = new FighterSprite(ROSTER[idx1] + ".png");
         spr2 = new FighterSprite(ROSTER[idx2] + ".png");
@@ -167,7 +170,7 @@ public class Main extends ApplicationAdapter {
                     "KAI: Nao confio em voce.\nKAI-AME: Otimo. Assim nenhum de nos precisa fingir.",
                     Phase.STORY, "REVEAL_ZENITH"); break;
             case "REVEAL_ZENITH":
-                idx2 = 6; replaceSprites(); wins1 = wins2 = 0;
+                idx2 = 6; replaceSprites(); wins1 = wins2 = 0; kaiAdaptation.beginMatch();
                 setStory("cut_revelacao.png", "arena_eixo.png", "O ROSTO POR TRAS DO TORNEIO",
                     "ZENITH: Sou Kai Prime, a sua versao perfeita. Adaptei todos os poderes e nunca perdi.\n" +
                     "KAI: Entao voce e quem organizou o torneio.\n" +
@@ -193,6 +196,7 @@ public class Main extends ApplicationAdapter {
     }
 
     private void showRivalIntro(int rival) {
+        kaiAdaptation.beginMatch();
         String text;
         switch (rival) {
             case 1:
@@ -241,14 +245,20 @@ public class Main extends ApplicationAdapter {
             return;
         }
         if (idx2 == 6) { finishStoryWithAction("GOOD_ENDING"); return; }
-        String post;
-        switch (idx2) {
-            case 1: post = "RUSTY: Voce luta como alguem que ainda acredita nas pessoas.\nKAI: Aprendi a transformar sua resistencia em movimento.\nRUSTY: O sinal que abriu o torneio veio de uma torre no Eixo.\nRUSTY: Havia alguem observando... alguem com o seu rosto."; break;
-            case 2: post = "LYRA: Sua adaptacao encontrou um caminho atraves da minha luz.\nKAI: Aprendi que poder tambem pode proteger.\nLYRA: A voz que anuncia as lutas vem de um lugar chamado Eixo.\nLYRA: Ela sabe o resultado antes mesmo do combate."; break;
-            case 3: post = "VOLT: Voce conseguiu acompanhar meus movimentos. Irritantemente bom.\nKAI: Aprendi a ler o ritmo antes de supera-lo.\nVOLT: A transmissao do torneio conhece todos os seus movimentos.\nVOLT: Parece programada por alguem que conhece voce."; break;
-            case 4: post = "XERR: Voce encontrou equilibrio no vazio.\nKAI: Aprendi que ate o nada deixa rastros.\nXERR: A figura por tras do torneio luta como voce, mas nunca erra.\nXERR: Ela espera no Eixo."; break;
-            default: post = "KAI-AME: Voce aprendeu a mudar sem abandonar quem e.\nKAI: Adaptacao nao e copiar uma forma. E escolher o que fazer com ela.\nKAI-AME: O organizador e uma versao sua. Ele espera no Eixo.\nKAI-AME: Eu vou com voce. Nao deixaremos outro universo cair."; break;
+        String learnedMoveId = kaiAdaptation.learnMostUsedMove();
+        if (learnedMoveId != null) {
+            Gdx.app.getPreferences("KaiVsMultiverse").putString("kai.permanentMoves", kaiAdaptation.serializePermanentMoves()).flush();
         }
+        String learnedLine = learnedMoveId == null ? "" : "KAI: Aprendi " + Fighter.getAdaptedMoveName(learnedMoveId) + ".\\n";
+        String post = "";
+        switch (idx2) {
+            case 1: post += "RUSTY: Voce luta como alguem que ainda acredita nas pessoas.\nKAI: Aprendi a transformar sua resistencia em movimento.\nRUSTY: O sinal que abriu o torneio veio de uma torre no Eixo.\nRUSTY: Havia alguem observando... alguem com o seu rosto."; break;
+            case 2: post += "LYRA: Sua adaptacao encontrou um caminho atraves da minha luz.\nKAI: Aprendi que poder tambem pode proteger.\nLYRA: A voz que anuncia as lutas vem de um lugar chamado Eixo.\nLYRA: Ela sabe o resultado antes mesmo do combate."; break;
+            case 3: post += "VOLT: Voce conseguiu acompanhar meus movimentos. Irritantemente bom.\nKAI: Aprendi a ler o ritmo antes de supera-lo.\nVOLT: A transmissao do torneio conhece todos os seus movimentos.\nVOLT: Parece programada por alguem que conhece voce."; break;
+            case 4: post += "XERR: Voce encontrou equilibrio no vazio.\nKAI: Aprendi que ate o nada deixa rastros.\nXERR: A figura por tras do torneio luta como voce, mas nunca erra.\nXERR: Ela espera no Eixo."; break;
+            default: post += "KAI-AME: Voce aprendeu a mudar sem abandonar quem e.\nKAI: Adaptacao nao e copiar uma forma. E escolher o que fazer com ela.\nKAI-AME: O organizador e uma versao sua. Ele espera no Eixo.\nKAI-AME: Eu vou com voce. Nao deixaremos outro universo cair."; break;
+        }
+        post = learnedLine + post;
         setStory(null, arenaFile(idx2), "DEPOIS DA BATALHA: " + sceneName(idx2),
             post, Phase.STORY, idx2 == 5 ? "ALLIANCE" : "NEXT_RIVAL");
     }
@@ -365,6 +375,12 @@ public class Main extends ApplicationAdapter {
                 spr1.dispose(); spr1 = new FighterSprite(ROSTER[idx1] + ".png");
             }
             if (Gdx.input.isKeyJustPressed(Keys.F4)) cpuMode = !cpuMode;
+            if (idx1 == 0) {
+                if (Gdx.input.isKeyJustPressed(Keys.P)) pendingAdaptedMoveId = kaiAdaptation.getTemporaryMoveId();
+                if (Gdx.input.isKeyJustPressed(Keys.U)) pendingAdaptedMoveId = kaiAdaptation.getPermanentMoveId(0);
+                if (Gdx.input.isKeyJustPressed(Keys.I)) pendingAdaptedMoveId = kaiAdaptation.getPermanentMoveId(1);
+                if (Gdx.input.isKeyJustPressed(Keys.O)) pendingAdaptedMoveId = kaiAdaptation.getPermanentMoveId(2);
+            }
         }
 
         float delta = Math.min(Gdx.graphics.getDeltaTime(), 0.1f);
@@ -394,6 +410,8 @@ public class Main extends ApplicationAdapter {
         in1.block = Gdx.input.isKeyPressed(Keys.H);
         in1.jump = p1Jump; in1.punch = p1Punch; in1.kick = p1Kick;
         in1.special = Gdx.input.isKeyPressed(Keys.Q);
+        in1.adaptedMoveId = idx1 == 0 ? pendingAdaptedMoveId : null;
+        pendingAdaptedMoveId = null;
 
         if (cpuMode) {
             float distance = Math.abs(p1.x - p2.x);
@@ -413,7 +431,10 @@ public class Main extends ApplicationAdapter {
         }
 
         p1.update(in1, p2.x);
+        String usedAdaptedMove = p1.consumeStartedAdaptedMoveId();
+        if (usedAdaptedMove != null) kaiAdaptation.recordUse(usedAdaptedMove);
         p2.update(in2, p1.x);
+        kaiAdaptation.update();
         checkHit(p1, p2);
         checkHit(p2, p1);
         timer--;
@@ -427,6 +448,10 @@ public class Main extends ApplicationAdapter {
         if (hit.overlaps(target.getHurtbox())) {
             attacker.hitConnected = true;
             target.takeHit(attacker.getDamage(), attacker.facing);
+            if (target == p1 && idx1 == 0) {
+                String copiedMoveId = attacker.getCopyableMoveId();
+                if (copiedMoveId != null) kaiAdaptation.registerTemporaryMove(copiedMoveId, Fighter.getAdaptedMoveName(copiedMoveId));
+            }
         }
     }
 
@@ -448,6 +473,10 @@ public class Main extends ApplicationAdapter {
         drawEnergyBar(WORLD_W - 10, p2.getEnergy(), true);
         drawSpecialEffect(p1, idx1);
         drawSpecialEffect(p2, idx2);
+        if (kaiAdaptation.isCopyFlashActive()) {
+            shape.setColor(1f, .78f, .16f, .82f);
+            shape.circle(p1.x + Fighter.W / 2f, p1.y + 24f, 19f);
+        }
         shape.end();
 
         batch.setProjectionMatrix(camera.combined);
@@ -460,6 +489,16 @@ public class Main extends ApplicationAdapter {
         centered(String.valueOf(Math.max(0, (timer + 59) / 60)), 184);
         centered(cpuMode ? "MODO HISTORIA  |  F4: 2 JOGADORES" : "2 JOGADORES  |  F4: CPU", 8);
         font.draw(batch, "Q: " + p1.getSpecialName(), 10, 170);
+        if (kaiAdaptation.hasTemporaryMove()) {
+            int seconds = (kaiAdaptation.getTemporaryFrames() + 59) / 60;
+            font.draw(batch, "P: " + kaiAdaptation.getTemporaryMoveName() + "  " + seconds + "s", 10, 158);
+        } else font.draw(batch, "P: COPIAR GOLPE", 10, 158);
+        String learned = "U/I/O:";
+        for (int slot = 0; slot < 3; slot++) {
+            String moveId = kaiAdaptation.getPermanentMoveId(slot);
+            learned += " " + (slot == 0 ? "U" : slot == 1 ? "I" : "O") + "=" + (moveId == null ? "-" : Fighter.getAdaptedMoveName(moveId));
+        }
+        font.draw(batch, learned, 10, 146);
         layout.setText(font, "ESPECIAL: NUM 0");
         font.draw(batch, "ESPECIAL: NUM 0", WORLD_W - layout.width - 10, 170);
         font.draw(batch, "VITORIAS: " + wins1, 10, 190);
