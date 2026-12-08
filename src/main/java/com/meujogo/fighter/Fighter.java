@@ -111,7 +111,7 @@ public class Fighter {
                     float shapeHeight=Math.max(8,bounds[3]*2f);
                     float shapeY=bounds[1]*2f;
                     current=new Attack(in.kick?8:5,in.kick?5:4,Math.max(6,baseRecovery+activeAmetistaForm.getPixelCount()/10-extraSpeed),
-                        baseDamage+extraDamage,shapeReach,shapeHeight,shapeY,0,18+extraEffect,6,1,1,0,EffectType.NONE);
+                        baseDamage+extraDamage+activeAmetistaForm.getPixelCount()/10,shapeReach,shapeHeight,shapeY,0,18+extraEffect,6,1,1,0,EffectType.NONE);
                 } else {
                     current=in.kick?new Attack(8,5,14,14,16,12,8,0,18,6,1,1,0,EffectType.NONE):new Attack(5,4,10,8,14,12,18,0,18,6,1,1,0,EffectType.NONE);
                 }
