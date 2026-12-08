@@ -13,7 +13,7 @@ A Fase 1 do roteiro foi aprovada. A implementacao inicial da Fase 2 agora aprese
 
 **Escopo desta fase:** prologo, convocacao, apresentacao de Rusty antes da luta e cena pos-vitoria. Depois de vencer Rusty, ele reconhece a persistencia de Kai, conta que a Ayla de Cinzas lidera o acampamento que ele protege, explica por que mantinha distancia dela e revela a pista da torre no Eixo e da figura com o rosto de Kai. A campanha so avanca para Lyra depois dessa cena. As cutscenes dos demais rivais continuam para fases posteriores, conforme o plano aprovado.
 
-**Validacao:** `gradle clean build` passou no GitHub Actions com Java 25 (run 47959387014). Testes visuais e jogaveis dentro do jogo ainda nao foram realizados. A presenca de placeholders para sprites/retratos opcionais ausentes evita falha de carregamento, mas nao substitui os testes visuais no jogo.
+**Validacao:** `gradle clean build` passou no GitHub Actions com Java 25 (run 47960006087, incluindo a cena pos-vitoria de Rusty). Testes visuais e jogaveis dentro do jogo ainda nao foram realizados. A presenca de placeholders para sprites/retratos opcionais ausentes evita falha de carregamento, mas nao substitui os testes visuais no jogo.
 
 ---
 
