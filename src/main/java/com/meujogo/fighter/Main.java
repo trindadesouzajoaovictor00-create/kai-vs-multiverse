@@ -627,7 +627,7 @@ public class Main extends ApplicationAdapter {
             case AMETHYST_BLADE:
             case LIGHT_SLASH:
                 shape.triangle(cx+dir*8,cy+17,cx+dir*(32+pulse),cy+4,cx+dir*24,cy-13);
-                shape.rect(cx+dir*19,cy+1,dir*19,3);
+                shape.rect(dir>0?cx+19:cx-38,cy+1,19,3);
                 break;
             case DUST_BURST:
                 shape.circle(cx+dir*25,cy+4,7+pulse);
@@ -654,7 +654,7 @@ public class Main extends ApplicationAdapter {
                 shape.circle(cx+dir*38,cy+4,7+pulse*.35f);
                 break;
             case STAR_TENTACLE:
-                for(int i=0;i<5;i++) shape.rect(cx+dir*(16+i*7),cy+((i%2)*5)-2,dir*7,3);
+                for(int i=0;i<5;i++) shape.rect(dir>0?cx+16+i*7:cx-23-i*7,cy+((i%2)*5)-2,7,3);
                 shape.triangle(cx+dir*47,cy+2,cx+dir*58,cy+8,cx+dir*52,cy-7);
                 break;
             case CRYSTAL_SHARDS:
@@ -673,7 +673,7 @@ public class Main extends ApplicationAdapter {
                 break;
             default:
                 shape.circle(cx,cy,13+pulse);
-                shape.rect(dir>0?cx+12:cx-(25+pulse),cy-2,dir*(25+pulse),4);
+                shape.rect(dir>0?cx+12:cx-(25+pulse),cy-2,25+pulse,4);
                 break;
         }
         shape.setColor(1f,1f,1f,.9f);
