@@ -322,6 +322,11 @@ public class Main extends ApplicationAdapter {
             startCutscene(CutsceneLibrary.zenithAfter());
             return;
         }
+        // Sombrio2 e uma copia de vigilancia, nao uma fonte de golpes permanentes.
+        if (idx2 == 7) {
+            startCutscene(CutsceneLibrary.sombrio2After(null));
+            return;
+        }
         if (idx2 == 5 && !ametistaRepository.isUnlocked()) ametistaRepository.unlock();
 
         String learnedMoveId = kaiAdaptation.learnMostUsedMove();
@@ -340,7 +345,6 @@ public class Main extends ApplicationAdapter {
             case 3: startCutscene(CutsceneLibrary.voltAfter(learnedMoveName)); return;
             case 4: startCutscene(CutsceneLibrary.xerrAfter(learnedMoveName)); return;
             case 5: startCutscene(CutsceneLibrary.kaiAmeAfter(learnedMoveName)); return;
-            case 7: startCutscene(CutsceneLibrary.sombrio2After(learnedMoveName)); return;
             default:
                 setStory(null, arenaFile(idx2), "DEPOIS DA BATALHA: " + sceneName(idx2),
                     "KAI: A cada luta, entendo melhor o que significa continuar.\n" +
