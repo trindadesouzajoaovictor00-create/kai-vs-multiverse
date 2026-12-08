@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - feature/full-campaign-specials
+      - feature/ametista-forms
   pull_request:
     branches:
       - main
