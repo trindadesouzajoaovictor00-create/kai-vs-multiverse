@@ -615,6 +615,24 @@ public class Main extends ApplicationAdapter {
         shape.setColor(.25f,.42f,.95f,1);
         float fill=w*energy/100f;shape.rect(rightSide?x+w-fill:x,y,fill,h);
     }
+    private void drawAmetistaEnergyBar() {
+        float x=10,y=WORLD_H-30,w=140,h=4;
+        shape.setColor(.035f,.015f,.08f,1);shape.rect(x,y,w,h);
+        shape.setColor(.68f,.25f,.95f,1);
+        shape.rect(x,y,w*ametistaTransformation.getEnergy()/100f,h);
+    }
+
+    private void drawAmetistaForm(AmetistaForm form,Fighter fighter) {
+        float cell=1.35f;
+        float startX=fighter.facing>0?fighter.x+Fighter.W:fighter.x-16*cell;
+        float startY=fighter.y+12f;
+        shape.setColor(.76f,.42f,1f,.95f);
+        for(int gy=0;gy<16;gy++)for(int gx=0;gx<16;gx++)if(form.isPainted(gx,gy)) {
+            float px=fighter.facing>0?startX+gx*cell:startX+(15-gx)*cell;
+            shape.rect(px,startY+gy*cell,cell,cell);
+        }
+    }
+
     private void drawSpecialEffect(Fighter fighter,int character) {
         if(!fighter.isSpecial()) return;
         float cx=fighter.x+Fighter.W/2f,cy=fighter.y+24f,dir=fighter.facing;
