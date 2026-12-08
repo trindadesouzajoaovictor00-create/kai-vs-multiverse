@@ -170,14 +170,16 @@ public class Fighter {
             ? ALTERNATE_NAMES[character] : "INDISPONIVEL";
     }
     public boolean shouldUseAlternateSpecial(float distance,State opponentState) {
-        if(ALTERNATE_SPECIALS[characterId]==null) return false;
+        Attack alternate=ALTERNATE_SPECIALS[characterId];
+        if(alternate==null) return false;
+        boolean insideAlternateRange=distance<=alternate.reach+W+alternate.dashDistance;
         switch(characterId) {
-            case 1: return distance>50f;
-            case 2: return distance>46f;
-            case 3: return distance>44f;
-            case 4: return distance>66f;
-            case 5: return distance>50f;
-            case 6: return distance>64f || opponentState==State.BLOCK;
+            case 1: return distance>50f && insideAlternateRange;
+            case 2: return distance>46f && insideAlternateRange;
+            case 3: return distance>44f && insideAlternateRange;
+            case 4: return distance>66f && insideAlternateRange;
+            case 5: return distance>50f && insideAlternateRange;
+            case 6: return insideAlternateRange && (distance>64f || opponentState==State.BLOCK);
             default: return false;
         }
     }
