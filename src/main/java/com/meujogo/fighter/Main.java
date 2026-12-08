@@ -29,6 +29,7 @@ public class Main extends ApplicationAdapter {
     private BitmapFont font;
     private final GlyphLayout layout = new GlyphLayout();
     private final SceneRenderer scenes = new SceneRenderer();
+    private final CutscenePlayer cutscenePlayer = new CutscenePlayer();
 
     private Fighter p1, p2;
     private FighterSprite spr1, spr2;
@@ -45,7 +46,7 @@ public class Main extends ApplicationAdapter {
     private String currentPortrait = "";
     private boolean debug = false, cpuMode = true;
 
-    private enum Phase { TITLE, STORY, FIGHT, ROUND_END, MATCH_END, ENDING, AMETISTA_EDITOR }
+    private enum Phase { TITLE, STORY, CUTSCENE, FIGHT, ROUND_END, MATCH_END, ENDING, AMETISTA_EDITOR }
     private Phase phase = Phase.TITLE;
     private static final String[] ROSTER = {"kai", "rusty", "lyra", "volt", "xerr", "kaiame", "zenith", "sombrio2"};
     private int idx1 = 0, idx2 = 1;
@@ -155,12 +156,27 @@ public class Main extends ApplicationAdapter {
     }
 
     private void beginStory() {
-        setStory("cut_abertura.png", "arena_eixo.png", "O EIXO DO MULTIVERSO",
-            "NARRADOR: Sete universos foram convocados para um torneio que ninguem pode recusar.\n" +
-            "NARRADOR: Quem perder tera sua realidade apagada. Se houver empate, os dois universos serao destruidos.\n" +
-            "KAI: Tenho dezesseis anos e sou a variante mais fraca do personagem ancora.\n" +
-            "KAI: Meu unico poder e me adaptar. Posso aprender com quem me enfrentar.",
-            Phase.STORY, "PRE_RUSTY");
+        startCutscene(CutsceneLibrary.prologue());
+    }
+
+    private void startCutscene(Cutscene cutscene) {
+        cutscenePlayer.start(cutscene);
+        phase = Phase.CUTSCENE;
+    }
+
+    private void finishCutscene() {
+        String finishedId = cutscenePlayer.getSceneId();
+        cutscenePlayer.clear();
+        if ("PROLOGUE".equals(finishedId)) {
+            startCutscene(CutsceneLibrary.summoning());
+        } else if ("SUMMONING".equals(finishedId)) {
+            startCutscene(CutsceneLibrary.rustyIntro());
+        } else if ("RUSTY_INTRO".equals(finishedId)) {
+            kaiAdaptation.beginMatch();
+            startFight();
+        } else {
+            startFight();
+        }
     }
 
     private void finishStory() {
@@ -346,7 +362,7 @@ public class Main extends ApplicationAdapter {
     @Override
     public void render() {
         if (Gdx.input.isKeyJustPressed(Keys.F1)) debug = !debug;
-        if (Gdx.input.isKeyJustPressed(Keys.R) && phase != Phase.FIGHT && phase != Phase.ROUND_END) {
+        if (Gdx.input.isKeyJustPressed(Keys.R) && phase != Phase.CUTSCENE && phase != Phase.FIGHT && phase != Phase.ROUND_END) {
             resetStory();
         }
 
@@ -359,6 +375,11 @@ public class Main extends ApplicationAdapter {
             else ametistaEditor.update(viewport, camera);
         } else if (phase == Phase.TITLE && (Gdx.input.isKeyJustPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.SPACE))) {
             beginStory();
+        } else if (phase == Phase.CUTSCENE) {
+            boolean finished = cutscenePlayer.update(Gdx.graphics.getDeltaTime(),
+                Gdx.input.isKeyJustPressed(Keys.ENTER) || Gdx.input.isKeyJustPressed(Keys.SPACE),
+                Gdx.input.isKeyJustPressed(Keys.TAB));
+            if (finished) finishCutscene();
         } else if (phase == Phase.STORY) {
             typewriterTimer += Math.min(Gdx.graphics.getDeltaTime(), 0.1f) * TYPEWRITER_SPEED;
             visibleCharacters = Math.min(currentDialogue().length(), Math.max(visibleCharacters, (int) typewriterTimer));
@@ -488,6 +509,10 @@ public class Main extends ApplicationAdapter {
         viewport.apply();
         shape.setProjectionMatrix(camera.combined);
 
+        if (phase == Phase.CUTSCENE) {
+            cutscenePlayer.render(shape,batch,font,layout,scenes,sceneTime);
+            return;
+        }
         if (phase == Phase.AMETISTA_EDITOR) {
             if (ametistaEditor != null) ametistaEditor.draw(shape,batch,font,viewport,camera);
             return;
@@ -829,5 +854,6 @@ public class Main extends ApplicationAdapter {
         if (storyBackground != null) storyBackground.dispose();
         if (portraitTexture != null) portraitTexture.dispose();
         if (moveEffects != null) moveEffects.dispose();
+        if (cutscenePlayer != null) cutscenePlayer.dispose();
     }
 }
