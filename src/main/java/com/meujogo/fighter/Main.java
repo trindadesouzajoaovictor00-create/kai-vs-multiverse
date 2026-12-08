@@ -623,6 +623,14 @@ public class Main extends ApplicationAdapter {
         float[] col=colors[Math.max(0,Math.min(7,character))];
         shape.setColor(col[0],col[1],col[2],.82f);
         switch(fighter.getCurrentEffect()) {
+            case SOLAR_RIFT:
+                shape.circle(cx+dir*24,cy+2,15+pulse*.35f);
+                shape.circle(cx+dir*24,cy+2,7+pulse*.2f);
+                for(int i=0;i<4;i++) {
+                    float rayY=cy-12+i*8;
+                    shape.triangle(cx+dir*35,rayY+3,cx+dir*(47+pulse*.3f),rayY,cx+dir*35,rayY-3);
+                }
+                break;
             case PIPE_SWING:
                 shape.triangle(cx+dir*7,cy+16,cx+dir*(31+pulse),cy+3,cx+dir*24,cy-14);
                 shape.rect(dir>0?cx+19:cx-38,cy+1,19,3);
@@ -670,6 +678,11 @@ public class Main extends ApplicationAdapter {
                     float ox=dir*(18+i*9),oy=(i%2==0?1:-1)*(5+i*3);
                     shape.triangle(cx+ox,cy+oy+7,cx+ox+dir*5,cy+oy-5,cx+ox+dir*9,cy+oy+7);
                 }
+                break;
+            case SHADOW_TIDE:
+                shape.circle(cx+dir*28,cy+3,17+pulse);
+                shape.circle(cx+dir*42,cy-5,9+pulse*.45f);
+                shape.triangle(cx+dir*15,cy+7,cx+dir*54,cy+2,cx+dir*16,cy-8);
                 break;
             case SINGULARITY:
                 shape.circle(cx+dir*38,cy+3,20+pulse);
