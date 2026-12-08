@@ -11,7 +11,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
  */
 public final class MoveEffectSprite {
     private static final int COLUMNS = 6;
-    private static final int ROWS = 12;
+    private static final int ROWS = 14;
     private static final int CELL = 32;
     private final Texture texture;
     private final TextureRegion[][] frames;
@@ -85,6 +85,25 @@ public final class MoveEffectSprite {
                 p.drawLine(x+2,oy+cy,x-1,oy+27);
             }
             setColor(p,highlight); p.fillCircle(ox+cx,oy+cy,2+frame/2);
+        } else if (row == 12) {
+            int radius=5+frame*2;
+            setColor(p,primary); p.fillCircle(ox+cx,oy+cy,radius);
+            setColor(p,highlight); p.drawCircle(ox+cx,oy+cy,radius+3);
+            for(int k=0;k<4;k++) {
+                int angle=frame*8+k*90;
+                int dx=(int)(Math.cos(Math.toRadians(angle))*15);
+                int dy=(int)(Math.sin(Math.toRadians(angle))*15);
+                p.drawLine(ox+cx+dx/2,oy+cy+dy/2,ox+cx+dx,oy+cy+dy);
+            }
+        } else if (row == 13) {
+            for(int k=0;k<4;k++) {
+                int x=ox+3+k*7+frame;
+                int y=oy+cy+(k%2==0?-5:5);
+                setColor(p,k%2==0?primary:shadow);
+                p.drawLine(x,y,x+5,y-4);
+                p.drawLine(x+5,y-4,x+10,y+3);
+            }
+            setColor(p,highlight); p.fillCircle(ox+cx+frame,oy+cy,2);
         }
         if ((row & 1)==1) {
             setColor(p,highlight);
@@ -98,21 +117,24 @@ public final class MoveEffectSprite {
         if(row<6) return rgba(.32f,.86f,.96f,.96f);
         if(row<8) return rgba(.59f,.38f,.90f,.96f);
         if(row<10) return rgba(.65f,.44f,.89f,.96f);
-        return rgba(.96f,.78f,.32f,.98f);
+        if(row<13) return rgba(.96f,.78f,.32f,.98f);
+        return rgba(.70f,.14f,.30f,.96f);
     }
     private int highlightColor(int row) {
         if(row<2) return rgba(.94f,.79f,.51f,1f);
         if(row<4) return rgba(1f,.97f,.77f,1f);
         if(row<6) return rgba(.95f,1f,1f,1f);
         if(row<10) return rgba(.86f,.76f,1f,1f);
-        return rgba(1f,1f,1f,1f);
+        if(row<13) return rgba(1f,1f,1f,1f);
+        return rgba(.96f,.50f,.63f,1f);
     }
     private int shadowColor(int row) {
         if(row<2) return rgba(.40f,.27f,.17f,.94f);
         if(row<4) return rgba(.75f,.53f,.16f,.96f);
         if(row<6) return rgba(.16f,.48f,.70f,.96f);
         if(row<10) return rgba(.34f,.20f,.56f,.96f);
-        return rgba(.60f,.39f,.12f,.96f);
+        if(row<13) return rgba(.60f,.39f,.12f,.96f);
+        return rgba(.27f,.03f,.12f,.96f);
     }
     private void setColor(Pixmap p,int rgba) {
         p.setColor(((rgba>>>24)&255)/255f,((rgba>>>16)&255)/255f,((rgba>>>8)&255)/255f,(rgba&255)/255f);
@@ -153,6 +175,8 @@ public final class MoveEffectSprite {
             case "rival:5:alt": return 9;
             case "boss:zenith": return 10;
             case "boss:zenith:alt": return 11;
+            case "kai:solar": return 12;
+            case "shadow:mare": return 13;
             default: return -1;
         }
     }
