@@ -44,7 +44,9 @@ public class KaiAdaptation {
     public String learnMostUsedMove() {
         String bestId = null; int bestCount = 0;
         for (Map.Entry<String, Integer> entry : usage.entrySet()) {
-            if (entry.getValue() > bestCount) { bestId = entry.getKey(); bestCount = entry.getValue(); }
+            if (!permanentMoves.contains(entry.getKey()) && entry.getValue() > bestCount) {
+                bestId = entry.getKey(); bestCount = entry.getValue();
+            }
         }
         if (bestId == null || permanentMoves.contains(bestId) || permanentMoves.size() >= 3) return null;
         permanentMoves.add(bestId); return bestId;
