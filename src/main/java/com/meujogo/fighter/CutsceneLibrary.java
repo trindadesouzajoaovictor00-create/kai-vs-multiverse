@@ -80,4 +80,38 @@ public final class CutsceneLibrary {
         steps.add(CutsceneStep.fade(0f, 1f, 24));
         return new Cutscene("RUSTY_INTRO", "CINZAS", "arena_cinzas.png", 1, actors, steps);
     }
+    /** Cena apos a primeira vitoria: Rusty respeita Kai e revela a torre do Eixo. */
+    public static Cutscene rustyAfter(String learnedMoveName) {
+        List<CutsceneActor> actors = Arrays.asList(
+            new CutsceneActor("kai", "kai.png", "portrait_kai.png", 58, 62, 94, true),
+            new CutsceneActor("rusty", "rusty.png", "portrait_rusty.png", 238, 62, 94, false)
+        );
+        List<CutsceneStep> steps = new ArrayList<CutsceneStep>();
+        steps.add(CutsceneStep.background("arena_cinzas.png", 1));
+        steps.add(CutsceneStep.fade(1f, 0f, 24));
+        steps.add(CutsceneStep.show("kai"));
+        steps.add(CutsceneStep.show("rusty"));
+        steps.add(CutsceneStep.animate("kai", 0));
+        steps.add(CutsceneStep.animate("rusty", 0));
+        steps.add(CutsceneStep.waitFrames(18));
+        steps.add(CutsceneStep.dialogue("RUSTY", "Voce venceu. Mas nao foi porque bateu mais forte.", "portrait_rusty.png"));
+        steps.add(CutsceneStep.dialogue("KAI", "Acho que foi porque eu continuei tentando entender.", "portrait_kai.png"));
+        steps.add(CutsceneStep.dialogue("RUSTY", "No meu mundo, eu luto para levar agua e comida ao meu acampamento.", "portrait_rusty.png"));
+        steps.add(CutsceneStep.dialogue("RUSTY", "A Ayla de Cinzas lidera aquele lugar. Foi ela quem me convenceu a entrar no torneio.", "portrait_rusty.png"));
+        steps.add(CutsceneStep.dialogue("RUSTY", "Eu a trato com rispidez porque tenho medo de me apegar e perder mais alguem.", "portrait_rusty.png"));
+        steps.add(CutsceneStep.dialogue("KAI", "Entao voce tambem tem alguem por quem continuar.", "portrait_kai.png"));
+        steps.add(CutsceneStep.dialogue("RUSTY", "Tenho. E voce me lembrou que proteger os outros nao exige abandonar a esperanca.", "portrait_rusty.png"));
+        if (learnedMoveName != null && !learnedMoveName.trim().isEmpty()) {
+            steps.add(CutsceneStep.dialogue("KAI", "Tambem aprendi " + learnedMoveName + " com o que aconteceu nesta luta.", "portrait_kai.png"));
+        }
+        steps.add(CutsceneStep.dialogue("RUSTY", "Mas escute: quem organiza isso quer algo maior do que um campeao.", "portrait_rusty.png"));
+        steps.add(CutsceneStep.dialogue("KAI", "O que voce descobriu?", "portrait_kai.png"));
+        steps.add(CutsceneStep.dialogue("RUSTY", "O sinal que abriu o torneio veio de uma torre no Eixo. Vi alguem observando de la.", "portrait_rusty.png"));
+        steps.add(CutsceneStep.dialogue("RUSTY", "A figura tinha o seu rosto.", "portrait_rusty.png"));
+        steps.add(CutsceneStep.dialogue("KAI", "Entao e la que vou encontrar as respostas. Obrigado, Rusty.", "portrait_kai.png"));
+        steps.add(CutsceneStep.dialogue("RUSTY", "Nao agradeca ainda. Descubra o que querem fazer com nossos mundos.", "portrait_rusty.png"));
+        steps.add(CutsceneStep.fade(0f, 1f, 24));
+        return new Cutscene("RUSTY_AFTER", "O QUE RESTA DA ESPERANCA", "arena_cinzas.png", 1, actors, steps);
+    }
+
 }
