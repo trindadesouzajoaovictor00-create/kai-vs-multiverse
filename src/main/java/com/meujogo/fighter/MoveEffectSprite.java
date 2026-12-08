@@ -1,8 +1,10 @@
 package com.meujogo.fighter;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.utils.Base64Coder;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 
 /**
@@ -19,10 +21,17 @@ public final class MoveEffectSprite {
         Texture loaded = null;
         TextureRegion[][] split = null;
         try {
-            loaded = new Texture(Gdx.files.internal("move_effects.png"));
+            String encoded = Gdx.files.internal("move_effects.png.base64").readString("UTF-8").trim();
+            byte[] pngBytes = Base64Coder.decode(encoded);
+            Pixmap pixmap = new Pixmap(pngBytes, 0, pngBytes.length);
+            try {
+                loaded = new Texture(pixmap);
+            } finally {
+                pixmap.dispose();
+            }
             loaded.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
             if (loaded.getWidth() % COLUMNS != 0 || loaded.getHeight() % ROWS != 0) {
-                throw new IllegalArgumentException("move_effects.png deve ter 6 colunas e 12 linhas.");
+                throw new IllegalArgumentException("A folha de efeitos deve ter 6 colunas e 12 linhas.");
             }
             split = TextureRegion.split(loaded, loaded.getWidth() / COLUMNS, loaded.getHeight() / ROWS);
         } catch (RuntimeException error) {
