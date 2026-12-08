@@ -512,7 +512,7 @@ public class Main extends ApplicationAdapter {
         }
         font.draw(batch, learned, 10, 146);
         if(idx1!=0) font.draw(batch, "Q+S: " + Fighter.getAlternateSpecialName(idx1), 10, 134);
-        layout.setText(font, "ESPECIAL: NUM 0 / BAIXO+NUM 0: VARIANTE");
+        layout.setText(font, "ESPECIAL: NUM 0");
         font.draw(batch, "ESPECIAL: NUM 0", WORLD_W - layout.width - 10, 170);
         font.draw(batch, "VITORIAS: " + wins1, 10, 190);
         layout.setText(font, "VITORIAS: " + wins2);
@@ -624,10 +624,18 @@ public class Main extends ApplicationAdapter {
         shape.setColor(col[0],col[1],col[2],.82f);
         switch(fighter.getCurrentEffect()) {
             case PIPE_SWING:
-            case AMETHYST_BLADE:
-            case LIGHT_SLASH:
-                shape.triangle(cx+dir*8,cy+17,cx+dir*(32+pulse),cy+4,cx+dir*24,cy-13);
+                shape.triangle(cx+dir*7,cy+16,cx+dir*(31+pulse),cy+3,cx+dir*24,cy-14);
                 shape.rect(dir>0?cx+19:cx-38,cy+1,19,3);
+                shape.circle(cx+dir*26,cy+3,3);
+                break;
+            case LIGHT_SLASH:
+                shape.triangle(cx+dir*8,cy+18,cx+dir*(35+pulse),cy+3,cx+dir*21,cy-12);
+                shape.rect(dir>0?cx+24:cx-43,cy+2,19,2);
+                shape.circle(cx+dir*34,cy+5,2);
+                break;
+            case AMETHYST_BLADE:
+                shape.triangle(cx+dir*9,cy+17,cx+dir*(32+pulse),cy+9,cx+dir*19,cy-15);
+                shape.triangle(cx+dir*16,cy+12,cx+dir*24,cy+7,cx+dir*18,cy+1);
                 break;
             case DUST_BURST:
                 shape.circle(cx+dir*25,cy+4,7+pulse);
