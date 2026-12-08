@@ -368,3 +368,26 @@ O jogo só deve ser considerado concluído quando:
 Comece pela auditoria técnica do estado atual e pela correção dos bloqueadores. Depois implemente em etapas: (1) estabilidade e arquitetura, (2) fluxo/menu, (3) combate e IA, (4) campanha/adaptação, (5) Kai-Ame, (6) cenários/cutscenes, (7) áudio, testes e distribuição. Atualize os checklists somente após implementar e testar cada item.
 
 **Prompt completo para orientar um agente de desenvolvimento:** consulte também [PROMPT_CLAUDE.md](PROMPT_CLAUDE.md).
+
+## Atualizacao — narrativa completa da campanha
+
+A campanha agora usa o sistema de cutscenes para apresentar e concluir as batalhas dos personagens:
+
+| Personagem | Antes da luta | Depois da vitoria |
+|---|---|---|
+| Kai e Ayla | Prologo escolar e convocacao do torneio | A jornada continua pelas escolhas de Kai |
+| Rusty | Introducao em Cinzas | Respeito entre os dois, acampamento e pista da torre no Eixo |
+| Lyra | A guardia que teme falhar | Primeira derrota e decisao de ouvir a Ayla de Aeloria |
+| Volt | O lutador que tentou substituir a propria identidade por tecnologia | Reconhece o que deixou para tras e decide procurar sua amiga |
+| Xerr | O observador sem uma Ayla em seu universo | Descobre que uma motivacao pode ser escolhida e aprendida |
+| Kai-Ame | A versao que perdeu Ayla e se deixou transformar pela pedra | Abandona a ideia de apagar outros mundos e se alia a Kai |
+| Sombrio2 | Copia de vigilancia criada por Zenith | Revela que Zenith possui os registros dos movimentos de Kai |
+| Zenith | Revelacao de Kai Prime e do plano de fusao | Cena de confronto ideologico antes do epilogo de restauracao |
+
+- As cenas reutilizam os sprites, retratos e arenas ja presentes no projeto; nenhuma spritesheet original foi substituida.
+- As falas mantem a linguagem sem acentos usada no jogo. O sistema continua aceitando ENTER/ESPACO para avancar e TAB para pular.
+- O golpe mais utilizado por Kai continua sendo aprendido apos as vitorias da campanha principal. Sombrio2 e um teste de vigilancia, por isso nao concede golpe permanente.
+- Perder ou empatar em uma batalha oficial continua levando ao final de destruicao. Sombrio2 e a excecao: como nao representa um universo, pode ser enfrentado novamente.
+- Depois da cena de vitoria sobre Zenith, o epilogo feliz existente e exibido normalmente.
+
+**Validacao desta ampliacao:** aguardando o resultado do GitHub Actions para gradle clean build. A verificacao visual dentro do jogo ainda precisa ser feita; a compilacao automatizada, sozinha, nao confirma o ritmo das cenas ou o posicionamento dos sprites.
