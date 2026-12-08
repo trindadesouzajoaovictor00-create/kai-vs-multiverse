@@ -28,6 +28,28 @@ public class FighterSprite {
 
     public float drawW() { return drawW; }
     public float drawH() { return WORLD_HEIGHT; }
+    public float aspectRatio() { return (float) grid[0][0].getRegionWidth() / grid[0][0].getRegionHeight(); }
+
+    /** Retorna um quadro por linha/coluna sem depender do estado de Fighter. */
+    public TextureRegion frame(int row, int column) {
+        int safeRow = Math.max(0, Math.min(grid.length - 1, row));
+        int safeColumn = Math.max(0, Math.min(grid[safeRow].length - 1, column));
+        return grid[safeRow][safeColumn];
+    }
+
+    /** Seleciona um quadro de animacao pela linha e pelo tempo decorrido em segundos. */
+    public TextureRegion frameForAnimation(int row, float elapsedSeconds) {
+        int count;
+        switch (row) {
+            case 0: count = 4; break;
+            case 1: count = 6; break;
+            case 5:
+            case 6: count = 3; break;
+            default: count = 1; break;
+        }
+        int frame = count == 1 ? 0 : (int) (Math.max(0f, elapsedSeconds) * 8f) % count;
+        return frame(row, frame);
+    }
 
     public void update() {
         time += 1f / 60f;
